@@ -517,8 +517,11 @@ class DocumentScanner {
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
         
-        const x = (e.clientX - rect.left) * scaleX;
-        const y = (e.clientY - rect.top) * scaleY;
+        // The corner canvas is downscaled to at most 600px, but corners are kept in
+        // full-resolution image pixels (updateCornerDisplay scales them back down
+        // and rectifyImage samples the full-size image), so undo that scale here.
+        const x = (e.clientX - rect.left) * scaleX * (this.inputImage.width / canvas.width);
+        const y = (e.clientY - rect.top) * scaleY * (this.inputImage.height / canvas.height);
         
         this.corners.push({ x, y });
         this.updateCornerDisplay();
