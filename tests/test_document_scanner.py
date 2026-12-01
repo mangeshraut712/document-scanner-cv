@@ -202,6 +202,22 @@ class TestDocumentScanner:
         assert saved_img is not None
         assert saved_img.shape == (500, 400, 3)
 
+    def test_save_rectified_reports_missing_output_directory(
+        self, sample_image_path, tmp_path
+    ):
+        scanner = DocumentScanner(sample_image_path)
+        corners = np.array(
+            [[50, 50], [350, 50], [350, 450], [50, 450]], dtype=np.float32
+        )
+        scanner.find_corners(corners).rectify_image(400, 500)
+
+        output_path = tmp_path / "does-not-exist" / "scan.png"
+        with pytest.raises(OSError) as failure:
+            scanner.save_rectified(str(output_path))
+
+        assert str(output_path) in str(failure.value)
+        assert not output_path.exists()
+
     def test_save_without_rectification(self, sample_image_path):
         """Test that saving without rectification raises error"""
         scanner = DocumentScanner(sample_image_path)

@@ -353,11 +353,16 @@ class DocumentScanner:
 
         Args:
             output_path: Path where to save the image
+
+        Raises:
+            ValueError: If the image has not been rectified.
+            OSError: If OpenCV reports that the image could not be written.
         """
         if self.rectified_image is None:
             raise ValueError("No rectified image to save. Run rectify_image() first.")
 
-        cv2.imwrite(output_path, self.rectified_image)
+        if not cv2.imwrite(output_path, self.rectified_image):
+            raise OSError(f"Could not write rectified image to {output_path!r}")
 
 
 if __name__ == "__main__":

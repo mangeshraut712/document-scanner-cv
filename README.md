@@ -232,7 +232,7 @@ class DocumentScanner:
         """Show edges, hough, lines, corners, or rectified. Optionally save the figure."""
 
     def save_rectified(self, output_path: str) -> None:
-        """Write the rectified image with cv2.imwrite."""
+        """Write the image; raise OSError if OpenCV reports a failed write."""
 ```
 
 ### MATLAB API
