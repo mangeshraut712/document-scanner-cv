@@ -288,3 +288,23 @@ def test_blank_image_has_no_lines(tmp_path):
     scanner = DocumentScanner(_write(tmp_path, np.zeros((50, 50, 3), dtype=np.uint8)))
     scanner.detect_edges().compute_hough_transform().detect_lines()
     assert scanner.detected_lines["peaks"] == []
+
+
+def test_hough_plot_labels_rho_the_right_way_round(tmp_path, monkeypatch):
+    """Accumulator row 0 is rho_range[0]; the plot must draw it at that y value."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    img = np.zeros((120, 120, 3), dtype=np.uint8)
+    img[:, 60:] = 255
+    scanner = DocumentScanner(_write(tmp_path, img))
+    scanner.detect_edges().compute_hough_transform()
+    monkeypatch.setattr(plt, "show", lambda: None)
+    scanner.visualize("hough")
+    image = plt.gcf().axes[0].images[0]
+    _left, _right, bottom, top = image.get_extent()
+    row0_y = bottom if image.origin == "lower" else top
+    assert row0_y == scanner.hough_transform["rho_range"][0]
+    plt.close("all")

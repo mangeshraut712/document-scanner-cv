@@ -264,6 +264,9 @@ class DocumentScanner:
                 ],
                 aspect="auto",
                 cmap="hot",
+                # Accumulator row 0 is rho = -rho_max, which the extent labels as
+                # the bottom edge; the default origin="upper" drew it at the top.
+                origin="lower",
             )
             ax.set_xlabel("Theta (degrees)")
             ax.set_ylabel("Rho (pixels)")
