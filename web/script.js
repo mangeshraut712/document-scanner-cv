@@ -517,8 +517,11 @@ class DocumentScanner {
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
         
-        const x = (e.clientX - rect.left) * scaleX;
-        const y = (e.clientY - rect.top) * scaleY;
+        // The corner canvas is downscaled to at most 600px, but corners are kept in
+        // full-resolution image pixels (updateCornerDisplay scales them back down
+        // and rectifyImage samples the full-size image), so undo that scale here.
+        const x = (e.clientX - rect.left) * scaleX * (this.inputImage.width / canvas.width);
+        const y = (e.clientY - rect.top) * scaleY * (this.inputImage.height / canvas.height);
         
         this.corners.push({ x, y });
         this.updateCornerDisplay();
@@ -639,21 +642,23 @@ class DocumentScanner {
                 const u = x / outputWidth;
                 const v = y / outputHeight;
                 
-                const srcX = Math.round(
+                const imageX = (
                     (1 - u) * (1 - v) * this.corners[0].x +
                     u * (1 - v) * this.corners[1].x +
                     u * v * this.corners[2].x +
                     (1 - u) * v * this.corners[3].x
                 );
                 
-                const srcY = Math.round(
+                const imageY = (
                     (1 - u) * (1 - v) * this.corners[0].y +
                     u * (1 - v) * this.corners[1].y +
                     u * v * this.corners[2].y +
                     (1 - u) * v * this.corners[3].y
                 );
                 
-                if (srcX >= 0 && srcX < srcCanvas.width && srcY >= 0 && srcY < srcCanvas.height) {
+                if (imageX >= 0 && imageX < srcCanvas.width && imageY >= 0 && imageY < srcCanvas.height) {
+                    const srcX = Math.min(Math.round(imageX), srcCanvas.width - 1);
+                    const srcY = Math.min(Math.round(imageY), srcCanvas.height - 1);
                     const srcIdx = (srcY * srcCanvas.width + srcX) * 4;
                     const dstIdx = (y * outputWidth + x) * 4;
                     

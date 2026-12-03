@@ -114,3 +114,6 @@ jobs:
         npm init -y
         npm install eslint --save-dev
         npx eslint script.js --no-eslintrc --env browser --env es2021 || true
+
+    - name: Run web demo unit tests
+      run: node --test web/tests/*.test.mjs
