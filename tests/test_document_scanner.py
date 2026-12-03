@@ -290,8 +290,8 @@ def test_blank_image_has_no_lines(tmp_path):
     assert scanner.detected_lines["peaks"] == []
 
 
-def test_hough_plot_labels_rho_the_right_way_round(tmp_path, monkeypatch):
-    """Accumulator row 0 is rho_range[0]; the plot must draw it at that y value."""
+def test_hough_plot_centers_match_accumulator_coordinates(tmp_path, monkeypatch):
+    """Every plotted bin center matches its theta and rho accumulator coordinates."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -304,7 +304,11 @@ def test_hough_plot_labels_rho_the_right_way_round(tmp_path, monkeypatch):
     monkeypatch.setattr(plt, "show", lambda: None)
     scanner.visualize("hough")
     image = plt.gcf().axes[0].images[0]
-    _left, _right, bottom, top = image.get_extent()
-    row0_y = bottom if image.origin == "lower" else top
-    assert row0_y == scanner.hough_transform["rho_range"][0]
+    left, right, bottom, top = image.get_extent()
+    rows, columns = image.get_array().shape
+    assert image.origin == "lower"
+    theta_centers = left + (np.arange(columns) + 0.5) * (right - left) / columns
+    rho_centers = bottom + (np.arange(rows) + 0.5) * (top - bottom) / rows
+    np.testing.assert_allclose(theta_centers, scanner.hough_transform["theta_range"])
+    np.testing.assert_allclose(rho_centers, scanner.hough_transform["rho_range"])
     plt.close("all")
