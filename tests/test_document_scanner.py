@@ -288,3 +288,27 @@ def test_blank_image_has_no_lines(tmp_path):
     scanner = DocumentScanner(_write(tmp_path, np.zeros((50, 50, 3), dtype=np.uint8)))
     scanner.detect_edges().compute_hough_transform().detect_lines()
     assert scanner.detected_lines["peaks"] == []
+
+
+def test_hough_plot_centers_match_accumulator_coordinates(tmp_path, monkeypatch):
+    """Every plotted bin center matches its theta and rho accumulator coordinates."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    img = np.zeros((120, 120, 3), dtype=np.uint8)
+    img[:, 60:] = 255
+    scanner = DocumentScanner(_write(tmp_path, img))
+    scanner.detect_edges().compute_hough_transform()
+    monkeypatch.setattr(plt, "show", lambda: None)
+    scanner.visualize("hough")
+    image = plt.gcf().axes[0].images[0]
+    left, right, bottom, top = image.get_extent()
+    rows, columns = image.get_array().shape
+    assert image.origin == "lower"
+    theta_centers = left + (np.arange(columns) + 0.5) * (right - left) / columns
+    rho_centers = bottom + (np.arange(rows) + 0.5) * (top - bottom) / rows
+    np.testing.assert_allclose(theta_centers, scanner.hough_transform["theta_range"])
+    np.testing.assert_allclose(rho_centers, scanner.hough_transform["rho_range"])
+    plt.close("all")

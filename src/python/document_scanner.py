@@ -254,16 +254,20 @@ class DocumentScanner:
 
         elif step == "hough":
             fig, ax = plt.subplots(figsize=(10, 8))
+            theta = self.hough_transform["theta_range"]
+            rho = self.hough_transform["rho_range"]
             im = ax.imshow(
                 self.hough_transform["H"],
+                # The accumulator uses unit-spaced bins; extent describes their outer edges.
                 extent=[
-                    0,
-                    180,
-                    self.hough_transform["rho_range"][0],
-                    self.hough_transform["rho_range"][-1],
+                    theta[0] - 0.5,
+                    theta[-1] + 0.5,
+                    rho[0] - 0.5,
+                    rho[-1] + 0.5,
                 ],
                 aspect="auto",
                 cmap="hot",
+                origin="lower",
             )
             ax.set_xlabel("Theta (degrees)")
             ax.set_ylabel("Rho (pixels)")
