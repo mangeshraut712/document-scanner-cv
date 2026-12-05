@@ -151,6 +151,7 @@ class DocumentScanner {
             this.showPipeline();
             this.displayOriginalImage();
             this.setExampleCorners(num);
+            this.rectifyImage();
         };
         img.onerror = () => {
             console.error('Failed to load example image');
