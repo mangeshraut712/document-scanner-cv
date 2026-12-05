@@ -192,7 +192,9 @@ class DocumentScanner:
                 or not np.isfinite(corners).all()
                 or np.unique(corners, axis=0).shape[0] != 4
             ):
-                raise ValueError("Manual corners must be four distinct, finite (x, y) points.")
+                raise ValueError(
+                    "Manual corners must be four distinct, finite (x, y) points."
+                )
             self.corner_points = corners
         else:
             raise NotImplementedError("Automatic corner detection not yet implemented")
