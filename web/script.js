@@ -129,7 +129,9 @@ class DocumentScanner {
     
     // ===== Image Loading =====
     loadImage(file) {
+        const showUploadError = () => alert('Could not open this image. Please choose a valid image file.');
         const reader = new FileReader();
+        reader.onerror = showUploadError;
         reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
@@ -138,6 +140,7 @@ class DocumentScanner {
                 this.displayOriginalImage();
                 this.resetCorners();
             };
+            img.onerror = showUploadError;
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
