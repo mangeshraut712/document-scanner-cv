@@ -7,6 +7,7 @@ Course: CV583 - Computer Vision
 
 import cv2
 import numpy as np
+from pathlib import Path
 from typing import Optional
 import matplotlib.pyplot as plt
 
@@ -379,6 +380,10 @@ if __name__ == "__main__":
 
     # Rectify
     scanner.rectify_image()
+
+    # A fresh checkout does not contain the generated output directories.
+    for folder in ("edges", "hough", "lines", "rectified"):
+        Path("../../outputs", folder).mkdir(parents=True, exist_ok=True)
 
     # Visualize results
     scanner.visualize("edges", "../../outputs/edges/edges_python.png")
