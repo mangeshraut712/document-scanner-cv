@@ -63,7 +63,7 @@ This web demo features a **minimalist, monochrome design** inspired by:
 - 6-step processing pipeline
 - Interactive corner selection
 - Adjustable thresholds
-- Download functionality
+- Download functionality, including immediate results for both preset examples
 
 ### Algorithm Section
 - Mathematical formulas
