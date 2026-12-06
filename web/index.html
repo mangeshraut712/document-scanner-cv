@@ -475,5 +475,24 @@ scanner.save(<span class="code-string">"output.png"</span>)</code></pre>
     </footer>
 
     <script src="script.js"></script>
-</body>
+<script>
+(() => {
+  const now = Date.now();
+  if (now < Date.parse('2026-12-06T16:30:00Z') || now >= Date.parse('2027-01-05T16:30:00Z')) return;
+  if (location.hostname !== 'mangeshraut712.github.io' || !location.pathname.startsWith('/document-scanner-cv/')) return;
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver) return;
+  function countVisibleLoad() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', countVisibleLoad);
+    fetch('https://ruugmnbhnxjhpgruwbym.supabase.co/rest/v1/rpc/pages_load_dec26', {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_00p1XBidZT370zLjO2VDQg_NSZRbodS' },
+      body: JSON.stringify({ site_code: 'scanner' }), keepalive: true
+    }).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', countVisibleLoad);
+  countVisibleLoad();
+})();
+</script>
+      </body>
 </html>
