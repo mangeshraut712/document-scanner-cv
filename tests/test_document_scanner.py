@@ -95,6 +95,24 @@ class TestDocumentScanner:
         assert scanner.corner_points.shape == (4, 2)
         np.testing.assert_array_equal(scanner.corner_points, corners)
 
+    @pytest.mark.parametrize(
+        "corners",
+        [
+            pytest.param([[50, 50], [350, 50], [350, 450]], id="three-points"),
+            pytest.param([[50, 50], [350, 50], [350, 450], [50, np.nan]], id="nonfinite"),
+            pytest.param([[50, 50], [350, 50], [350, 450], [50, 50]], id="repeated"),
+        ],
+    )
+    def test_invalid_manual_corners_preserve_previous_selection(self, sample_image_path, corners):
+        scanner = DocumentScanner(sample_image_path)
+        previous = [[50, 50], [350, 50], [350, 450], [50, 450]]
+        scanner.find_corners(previous)
+
+        with pytest.raises(ValueError, match="four distinct, finite"):
+            scanner.find_corners(corners)
+
+        np.testing.assert_array_equal(scanner.corner_points, previous)
+
     def test_corner_detection_automatic_not_implemented(self, sample_image_path):
         """Test that automatic corner detection raises NotImplementedError"""
         scanner = DocumentScanner(sample_image_path)

@@ -180,14 +180,23 @@ class DocumentScanner:
         Find corner points (manual or automatic).
 
         Args:
-            manual_corners: Optional array of shape (4, 2) with corner
-                          coordinates
+            manual_corners: Optional array of shape (4, 2) with four distinct,
+                          finite corner coordinates
 
         Returns:
             Self for method chaining
         """
         if manual_corners is not None:
-            self.corner_points = np.array(manual_corners, dtype=np.float32)
+            corners = np.array(manual_corners, dtype=np.float32)
+            if (
+                corners.shape != (4, 2)
+                or not np.isfinite(corners).all()
+                or np.unique(corners, axis=0).shape[0] != 4
+            ):
+                raise ValueError(
+                    "Manual corners must be four distinct, finite (x, y) points."
+                )
+            self.corner_points = corners
         else:
             raise NotImplementedError("Automatic corner detection not yet implemented")
 

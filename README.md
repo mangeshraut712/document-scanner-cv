@@ -221,7 +221,9 @@ class DocumentScanner:
         """Pick peaks using num_peaks and peak_threshold."""
 
     def find_corners(self, manual_corners: np.ndarray | None = None) -> DocumentScanner:
-        """Set four (x, y) corners. Omitting them raises NotImplementedError."""
+        """Set four distinct, finite (x, y) corners. Invalid points raise ValueError.
+        Omitting them raises NotImplementedError.
+        """
 
     def rectify_image(
         self, output_width: int | None = None, output_height: int | None = None
