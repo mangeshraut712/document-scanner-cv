@@ -129,8 +129,9 @@ scanner = scanner.detectLines();
 ## 📝 Example Workflow
 
 ```bash
-# 1. Clone/download the project
-cd "Final Project CV583"
+# 1. Clone the project
+git clone https://github.com/mangeshraut712/document-scanner-cv.git
+cd document-scanner-cv
 
 # 2. Install Python dependencies (if using Python)
 pip install -r requirements.txt
@@ -139,8 +140,8 @@ pip install -r requirements.txt
 cd web
 open index.html
 
-# 4. Or run Python version
-cd ../src/python
+# 4. Or run Python version (from the repository root)
+cd src/python
 python document_scanner.py
 
 # 5. Run tests
