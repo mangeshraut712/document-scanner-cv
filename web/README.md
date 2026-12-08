@@ -58,7 +58,7 @@ This web demo features a **minimalist, monochrome design** inspired by:
 - Responsive grid
 
 ### Interactive Demo
-- Drag & drop image upload
+- Drag & drop image upload; unreadable files show a warning without replacing the current scan
 - Example image buttons
 - 6-step processing pipeline
 - Interactive corner selection
