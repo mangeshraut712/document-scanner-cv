@@ -129,12 +129,19 @@ class DocumentScanner {
     
     // ===== Image Loading =====
     loadImage(file) {
-        const showUploadError = () => alert('Could not open this image. Please choose a valid image file.');
+        const selection = Symbol();
+        this.imageSelection = selection;
+        const showUploadError = () => {
+            if (selection !== this.imageSelection) return;
+            alert('Could not open this image. Please choose a valid image file.');
+        };
         const reader = new FileReader();
         reader.onerror = showUploadError;
         reader.onload = (e) => {
+            if (selection !== this.imageSelection) return;
             const img = new Image();
             img.onload = () => {
+                if (selection !== this.imageSelection) return;
                 this.inputImage = img;
                 this.showPipeline();
                 this.displayOriginalImage();
@@ -147,9 +154,12 @@ class DocumentScanner {
     }
     
     loadExampleImage(num) {
+        const selection = Symbol();
+        this.imageSelection = selection;
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
+            if (selection !== this.imageSelection) return;
             this.inputImage = img;
             this.showPipeline();
             this.displayOriginalImage();
@@ -157,6 +167,7 @@ class DocumentScanner {
             this.rectifyImage();
         };
         img.onerror = () => {
+            if (selection !== this.imageSelection) return;
             console.error('Failed to load example image');
             alert('Could not load example image. Please upload your own image.');
         };

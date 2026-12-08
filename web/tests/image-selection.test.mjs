@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const source = fs.readFileSync(new URL('../script.js', import.meta.url), 'utf8');
+
+function setup() {
+    const readers = [];
+    const images = [];
+    const alerts = [];
+    const handlers = {};
+    const Scanner = vm.runInNewContext(`${source}\nDocumentScanner`, {
+        document: {
+            addEventListener() {},
+            getElementById: id => ({
+                addEventListener: (type, handler) => { handlers[id + type] = handler; }
+            }),
+            querySelectorAll: () => [{
+                addEventListener: (type, handler) => { handlers.example = handler; }
+            }]
+        },
+        alert: message => alerts.push(message),
+        console: { error() {} },
+        FileReader: class {
+            readAsDataURL(file) { readers.push(this); this.file = file; }
+            finish() { this.onload({ target: { result: this.file } }); }
+        },
+        Image: class {
+            set src(value) { this.url = value; images.push(this); }
+        }
+    });
+    const scanner = Object.create(Scanner.prototype);
+    const displayed = [];
+    scanner.showPipeline = () => {};
+    scanner.displayOriginalImage = () => displayed.push(scanner.inputImage.url);
+    scanner.resetCorners = () => {};
+    scanner.setExampleCorners = () => {};
+    scanner.rectifyImage = () => {};
+    scanner.setupEventListeners();
+    return {
+        readers, images, alerts, displayed,
+        upload: file => handlers.imageInputchange({ target: { files: [file] } }),
+        sample: number => handlers.example({ currentTarget: { dataset: { example: number } } })
+    };
+}
+
+test('a delayed upload read cannot replace a newer sample selection', () => {
+    const { upload, sample, readers, images, displayed } = setup();
+    upload('older');
+    sample('2');
+    images[0].onload();
+    readers[0].finish();
+    images[1]?.onload();
+    assert.deepEqual(displayed, ['examples/input2.png']);
+});
+
+test('a delayed sample decode cannot replace a newer upload', () => {
+    const { upload, sample, readers, images, displayed } = setup();
+    sample('1');
+    upload('newer');
+    readers[0].finish();
+    images[1].onload();
+    images[0].onload();
+    assert.deepEqual(displayed, ['newer']);
+});
+
+test('obsolete selection errors are silent and the latest error is reported', () => {
+    const { upload, sample, readers, images, alerts } = setup();
+    sample('1');
+    upload('older');
+    readers[0].finish();
+    upload('newer');
+    images[0].onerror();
+    images[1].onerror();
+    readers[0].onerror();
+    readers[1].onerror();
+    assert.equal(alerts.length, 1);
+    assert.match(alerts[0], /choose a valid image file/i);
+});
