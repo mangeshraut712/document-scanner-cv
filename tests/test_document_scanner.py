@@ -346,3 +346,52 @@ def test_hough_plot_centers_match_accumulator_coordinates(tmp_path, monkeypatch)
     np.testing.assert_allclose(theta_centers, scanner.hough_transform["theta_range"])
     np.testing.assert_allclose(rho_centers, scanner.hough_transform["rho_range"])
     plt.close("all")
+
+
+def test_lines_visualization_clips_to_image_and_preserves_near_vertical_slope(
+    tmp_path, monkeypatch
+):
+    """Detected lines stay inside the image bounds and keep near-vertical slopes."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    width, height = 100, 120
+    scanner = DocumentScanner(_write(tmp_path, np.zeros((height, width, 3), dtype=np.uint8)))
+    scanner.detect_edges()
+    theta_range = np.arange(0, 180, 1)
+    rho_range = np.arange(-160, 161, 1)
+    peaks = [
+        (int(np.searchsorted(rho_range, 50)), 4),    # near-vertical (|sin| <= 0.1)
+        (int(np.searchsorted(rho_range, 60)), 15),   # steep diagonal
+        (int(np.searchsorted(rho_range, 40)), 90),   # horizontal
+        (int(np.searchsorted(rho_range, -30)), 176), # near-vertical wrapping side
+    ]
+    scanner.detected_lines = {
+        "peaks": peaks,
+        "theta_range": theta_range,
+        "rho_range": rho_range,
+    }
+
+    monkeypatch.setattr(plt, "show", lambda: None)
+    try:
+        scanner.visualize("lines")
+        ax = plt.gcf().axes[0]
+        assert ax.get_xlim() == (-0.5, width - 0.5)
+        assert ax.get_ylim() == (height - 0.5, -0.5)
+        assert len(ax.lines) == len(peaks)
+
+        for line, (rho_idx, theta_idx) in zip(ax.lines, peaks):
+            xdata = np.asarray(line.get_xdata(), dtype=float)
+            ydata = np.asarray(line.get_ydata(), dtype=float)
+            assert np.all((xdata >= -0.5 - 1e-9) & (xdata <= width - 0.5 + 1e-9))
+            assert np.all((ydata >= -0.5 - 1e-9) & (ydata <= height - 0.5 + 1e-9))
+
+            rho = float(rho_range[rho_idx])
+            theta = float(np.deg2rad(theta_range[theta_idx]))
+            np.testing.assert_allclose(
+                xdata * np.cos(theta) + ydata * np.sin(theta), rho, atol=1e-6
+            )
+    finally:
+        plt.close("all")
