@@ -131,6 +131,10 @@ class DocumentScanner {
     loadImage(file) {
         const selection = Symbol();
         this.imageSelection = selection;
+        if (file.size > 10_000_000) {
+            alert('This image exceeds the 10 MB upload limit. Please choose a smaller file.');
+            return;
+        }
         const showUploadError = () => {
             if (selection !== this.imageSelection) return;
             alert('Could not open this image. Please choose a valid image file.');
