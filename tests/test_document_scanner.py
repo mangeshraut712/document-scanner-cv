@@ -118,6 +118,13 @@ class TestDocumentScanner:
         [
             [[0, 0], [80, 80], [0, 200], [40, 40]],
             [[0.1, 0.2], [0.2, 0.3], [0.1, 0.9], [0.3, 0.4]],
+            # Collinear before float32 rounding, ~0.0004 px off the line once stored
+            [
+                [2001.516845703125, 2265.755126953125],
+                [2113.54541015625, 2319.479736328125],
+                [1869.210205078125, 2202.306396484375],
+                [1882.1434326171875, 2514.67822265625],
+            ],
         ],
     )
     def test_collinear_manual_corners_preserve_previous_selection(
