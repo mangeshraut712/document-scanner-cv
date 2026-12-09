@@ -186,7 +186,8 @@ scanner.save(<span class="code-string">"output.png"</span>)</code></pre>
             <!-- Upload Area -->
             <div class="upload-area" data-animate="fade-up">
                 <div class="upload-box" id="uploadBox">
-                    <input type="file" id="imageInput" accept="image/*" class="upload-input">
+                    <input type="file" id="imageInput" accept="image/*" class="upload-input"
+                           aria-labelledby="uploadInstruction" aria-describedby="uploadFormat">
                     <div class="upload-content">
                         <div class="upload-icon">
                             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
@@ -194,8 +195,8 @@ scanner.save(<span class="code-string">"output.png"</span>)</code></pre>
                                 <rect x="3" y="3" width="18" height="18" rx="2"/>
                             </svg>
                         </div>
-                        <p class="upload-text">Drop an image here or click to upload</p>
-                        <span class="upload-hint">PNG, JPG up to 10MB</span>
+                        <p class="upload-text" id="uploadInstruction">Drop an image here or click to upload</p>
+                        <span class="upload-hint" id="uploadFormat">PNG, JPG up to 10MB</span>
                     </div>
                 </div>
                 <div class="example-btns">
@@ -245,7 +246,7 @@ scanner.save(<span class="code-string">"output.png"</span>)</code></pre>
                             <p>Sobel operator with Gaussian blur</p>
                         </div>
                         <div class="step-control">
-                            <label>Threshold</label>
+                            <label for="edgeThreshold">Threshold</label>
                             <input type="range" id="edgeThreshold" min="50" max="200" value="100" class="slider">
                             <span id="thresholdValue">100</span>
                         </div>
