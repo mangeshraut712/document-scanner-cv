@@ -198,10 +198,13 @@ class DocumentScanner:
                     "Manual corners must be four distinct, finite (x, y) points."
                 )
             # Three collinear source points cannot map to rectangle corners.
+            precision = 4 * np.finfo(corners.dtype).eps
             for a, b, c in combinations(corners.astype(np.float64), 3):
                 ab = b - a
                 ac = c - a
-                if ab[0] * ac[1] == ab[1] * ac[0]:
+                cross = ab[0] * ac[1] - ab[1] * ac[0]
+                scale = np.linalg.norm(ab) * np.linalg.norm(ac)
+                if abs(cross) <= precision * scale:
                     raise ValueError(
                         "Manual corners must not contain three collinear points."
                     )

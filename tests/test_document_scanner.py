@@ -113,13 +113,22 @@ class TestDocumentScanner:
 
         np.testing.assert_array_equal(scanner.corner_points, previous)
 
-    def test_collinear_manual_corners_preserve_previous_selection(self, sample_image_path):
+    @pytest.mark.parametrize(
+        "corners",
+        [
+            [[0, 0], [80, 80], [0, 200], [40, 40]],
+            [[0.1, 0.2], [0.2, 0.3], [0.1, 0.9], [0.3, 0.4]],
+        ],
+    )
+    def test_collinear_manual_corners_preserve_previous_selection(
+        self, sample_image_path, corners
+    ):
         scanner = DocumentScanner(sample_image_path)
         previous = [[50, 50], [350, 50], [350, 450], [50, 450]]
         scanner.find_corners(previous)
 
         with pytest.raises(ValueError, match="collinear"):
-            scanner.find_corners([[0, 0], [80, 80], [0, 200], [40, 40]])
+            scanner.find_corners(corners)
 
         np.testing.assert_array_equal(scanner.corner_points, previous)
 
