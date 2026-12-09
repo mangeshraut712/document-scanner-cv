@@ -78,3 +78,15 @@ test('obsolete selection errors are silent and the latest error is reported', ()
     assert.equal(alerts.length, 1);
     assert.match(alerts[0], /choose a valid image file/i);
 });
+
+test('rejecting an oversized upload does not cancel a pending sample', () => {
+    const { upload, sample, readers, images, alerts, displayed } = setup();
+    sample('2');
+    upload({ size: 10_000_001 });
+    images[0].onload();
+
+    assert.equal(readers.length, 0);
+    assert.equal(alerts.length, 1);
+    assert.match(alerts[0], /10 MB/);
+    assert.deepEqual(displayed, ['examples/input2.png']);
+});
