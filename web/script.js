@@ -109,7 +109,14 @@ class DocumentScanner {
                 this.detectEdges();
             }
         });
-        
+        slider.addEventListener('change', () => {
+            // Refresh processed overlays once the threshold adjustment is committed.
+            if (this.houghAccumulator) {
+                this.computeHoughTransform();
+                this.detectLines();
+            }
+        });
+
         // Corner canvas interaction
         const cornerCanvas = document.getElementById('cornerCanvas');
         cornerCanvas.addEventListener('click', (e) => {
@@ -219,6 +226,7 @@ class DocumentScanner {
         ctx.drawImage(this.inputImage, 0, 0, width, height);
         
         this.imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        this.houghAccumulator = null;
     }
     
     // ===== Image Processing =====
