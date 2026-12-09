@@ -293,13 +293,13 @@ class DocumentScanner {
     
     gaussianBlur(data, width, height) {
         const result = new Uint8ClampedArray(data.length);
-        const kernelSize = 5;
-        const half = Math.floor(kernelSize / 2);
+        const weights = [1, 4, 6, 4, 1];
+        const half = Math.floor(weights.length / 2);
         
         for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
                 let sum = 0;
-                let count = 0;
+                let weightSum = 0;
                 
                 for (let ky = -half; ky <= half; ky++) {
                     for (let kx = -half; kx <= half; kx++) {
@@ -307,13 +307,14 @@ class DocumentScanner {
                         const nx = x + kx;
                         
                         if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
-                            sum += data[ny * width + nx];
-                            count++;
+                            const weight = weights[ky + half] * weights[kx + half];
+                            sum += data[ny * width + nx] * weight;
+                            weightSum += weight;
                         }
                     }
                 }
                 
-                result[y * width + x] = Math.round(sum / count);
+                result[y * width + x] = Math.round(sum / weightSum);
             }
         }
         
