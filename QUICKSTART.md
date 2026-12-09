@@ -8,10 +8,10 @@ Get up and running with the Document Scanner in under 5 minutes!
 
 1. **Open the live demo**: [https://mangeshraut712.github.io/document-scanner-cv/](https://mangeshraut712.github.io/document-scanner-cv/)
 
-2. **Or open locally**:
+2. **Or open locally**: run this from the repository root, then visit
+   [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Stop the server with Ctrl+C.
    ```bash
-   cd web
-   open index.html
+   python -m http.server 8000 --bind 127.0.0.1 --directory web
    ```
 
 3. **Use it**:
@@ -22,20 +22,20 @@ Get up and running with the Document Scanner in under 5 minutes!
 
 ### 🐍 Python (Recommended)
 
-1. **Install dependencies**:
+1. **Install dependencies** from the repository root:
    ```bash
-   pip install -r requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-2. **Run the example**:
+2. **Run the example** from the repository root. The command writes
+   `outputs/rectified/final_output_python.png` and leaves your shell at the root.
    ```bash
-   cd src/python
-   python document_scanner.py
+   (cd src/python && python document_scanner.py)
    ```
 
 3. **Use in your code**:
    ```python
-   from document_scanner import DocumentScanner
+   from src.python.document_scanner import DocumentScanner
    import numpy as np
    
    # Load and process
