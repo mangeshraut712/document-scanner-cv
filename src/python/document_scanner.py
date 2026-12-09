@@ -252,7 +252,23 @@ class DocumentScanner:
             step: Which step to visualize ('edges', 'hough', 'lines',
                   'corners', 'rectified')
             save_path: Optional path to save the visualization
+
+        Raises:
+            ValueError: If the step is unknown or its result is unavailable.
         """
+        prerequisites = {
+            "edges": (self.edge_image, "detect_edges"),
+            "hough": (self.hough_transform, "compute_hough_transform"),
+            "lines": (self.detected_lines, "detect_lines"),
+            "corners": (self.corner_points, "find_corners"),
+            "rectified": (self.rectified_image, "rectify_image"),
+        }
+        if step not in prerequisites:
+            raise ValueError(f"Unknown visualization step: {step}")
+        result, prerequisite = prerequisites[step]
+        if result is None:
+            raise ValueError(f"Run {prerequisite}() before visualizing {step}.")
+
         if step == "edges":
             fig, axes = plt.subplots(1, 2, figsize=(12, 6))
             axes[0].imshow(cv2.cvtColor(self.input_image, cv2.COLOR_BGR2RGB))
@@ -325,9 +341,6 @@ class DocumentScanner:
             axes[1].imshow(cv2.cvtColor(self.rectified_image, cv2.COLOR_BGR2RGB))
             axes[1].set_title("Rectified Image")
             axes[1].axis("off")
-
-        else:
-            raise ValueError(f"Unknown visualization step: {step}")
 
         plt.tight_layout()
 

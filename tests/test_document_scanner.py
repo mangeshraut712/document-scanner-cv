@@ -346,3 +346,31 @@ def test_hough_plot_centers_match_accumulator_coordinates(tmp_path, monkeypatch)
     np.testing.assert_allclose(theta_centers, scanner.hough_transform["theta_range"])
     np.testing.assert_allclose(rho_centers, scanner.hough_transform["rho_range"])
     plt.close("all")
+
+
+@pytest.mark.parametrize(
+    ("step", "prerequisite"),
+    [
+        ("edges", "detect_edges"),
+        ("hough", "compute_hough_transform"),
+        ("lines", "detect_lines"),
+        ("corners", "find_corners"),
+        ("rectified", "rectify_image"),
+    ],
+)
+def test_visualization_reports_missing_stage_before_opening_figure(
+    tmp_path, step, prerequisite
+):
+    import matplotlib.pyplot as plt
+
+    image_path = tmp_path / "input.png"
+    assert cv2.imwrite(str(image_path), np.zeros((8, 8, 3), dtype=np.uint8))
+    scanner = DocumentScanner(str(image_path))
+    existing_figures = set(plt.get_fignums())
+    try:
+        with pytest.raises(ValueError, match=prerequisite):
+            scanner.visualize(step)
+        assert set(plt.get_fignums()) == existing_figures
+    finally:
+        for figure in set(plt.get_fignums()) - existing_figures:
+            plt.close(figure)
