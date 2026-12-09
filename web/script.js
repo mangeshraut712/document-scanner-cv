@@ -459,10 +459,12 @@ class DocumentScanner {
                 ctx.lineTo(canvas.width, m * canvas.width + b);
                 ctx.stroke();
             } else {
-                const x = rho / Math.cos(theta);
+                const cosTheta = Math.cos(theta);
+                const topX = rho / cosTheta;
+                const bottomX = (rho - canvas.height * Math.sin(theta)) / cosTheta;
                 ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvas.height);
+                ctx.moveTo(topX, 0);
+                ctx.lineTo(bottomX, canvas.height);
                 ctx.stroke();
             }
         }
