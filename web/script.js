@@ -230,9 +230,11 @@ class DocumentScanner {
         
         // Add loading state
         const btn = document.getElementById('processBtn');
-        const buttonContent = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+        const buttonContent = btn?.innerHTML;
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+        }
 
         // Use setTimeout to allow UI to update
         setTimeout(() => {
@@ -245,8 +247,10 @@ class DocumentScanner {
                 console.error('Scanner processing failed', error);
                 alert('Could not process this image. Try again or choose another image.');
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = buttonContent;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = buttonContent;
+                }
             }
         }, 50);
     }

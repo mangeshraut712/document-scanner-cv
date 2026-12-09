@@ -36,3 +36,22 @@ test('processing restores the button after an error and lets the user retry', ()
     assert.equal(button.disabled, false);
     assert.equal(alerts.length, 1);
 });
+
+
+test('processing reports errors when the process button is absent', () => {
+    const pending = [];
+    const alerts = [];
+    const source = fs.readFileSync(new URL('../script.js', import.meta.url), 'utf8');
+    const Scanner = vm.runInNewContext(source + '\nDocumentScanner', {
+        document: { addEventListener() {}, getElementById: () => null },
+        setTimeout: callback => pending.push(callback),
+        alert: message => alerts.push(message),
+        console: { error() {} }
+    });
+    const scanner = Object.create(Scanner.prototype);
+    scanner.inputImage = {};
+    scanner.detectEdges = () => { throw new Error('canvas failure'); };
+    scanner.processImage();
+    pending.shift()();
+    assert.equal(alerts.length, 1);
+});
