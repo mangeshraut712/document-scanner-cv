@@ -523,6 +523,11 @@ h1, h2, h3, h4 {
     background: var(--background);
 }
 
+.upload-box:has(.upload-input:focus-visible) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 4px;
+}
+
 .upload-input {
     position: absolute;
     inset: 0;
