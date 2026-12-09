@@ -223,13 +223,16 @@ class DocumentScanner:
         output_width = _require_positive_int(output_width, "output_width")
         output_height = _require_positive_int(output_height, "output_height")
 
-        # Define rectified corner points
+        # Corner coordinates are pixel centers, not the outer image bounds.
+        # Keep the transform non-degenerate for one-pixel-wide/high output.
+        right = max(1, output_width - 1)
+        bottom = max(1, output_height - 1)
         corners_rect = np.array(
             [
                 [0, 0],
-                [output_width, 0],
-                [output_width, output_height],
-                [0, output_height],
+                [right, 0],
+                [right, bottom],
+                [0, bottom],
             ],
             dtype=np.float32,
         )
