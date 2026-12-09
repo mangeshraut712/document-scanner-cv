@@ -399,28 +399,27 @@ class DocumentScanner {
         // Create heatmap
         const imageData = ctx.createImageData(canvas.width, canvas.height);
         const scaleY = accumulator.length / canvas.height;
-        const scaleX = accumulator[0].length / (canvas.width / 2);
-        
+        const thetaSteps = accumulator[0].length;
+        // A displayed row represents a band of rho values; keep its strongest vote.
         for (let y = 0; y < canvas.height; y++) {
-            for (let x = 0; x < canvas.width; x++) {
-                const accY = Math.floor(y * scaleY);
-                const accX = Math.floor((x / 2) * scaleX);
-                
-                if (accY < accumulator.length && accX < accumulator[0].length) {
-                    const value = accumulator[accY][accX];
-                    const normalized = (value / maxVal);
-                    
-                    const idx = (y * canvas.width + x) * 4;
-                    // Grayscale heatmap
-                    const intensity = Math.floor(normalized * 255);
-                    imageData.data[idx] = intensity;
-                    imageData.data[idx + 1] = intensity;
-                    imageData.data[idx + 2] = intensity;
-                    imageData.data[idx + 3] = 255;
+            const startY = Math.floor(y * scaleY);
+            const endY = y === canvas.height - 1 ? accumulator.length : Math.floor((y + 1) * scaleY);
+            for (let theta = 0; theta < thetaSteps; theta++) {
+                let value = 0;
+                for (let rho = startY; rho < endY; rho++) {
+                    value = Math.max(value, accumulator[rho][theta]);
+                }
+                const intensity = maxVal === 0 ? 0 : Math.floor((value / maxVal) * 255);
+                const idx = (y * canvas.width + theta * 2) * 4;
+                for (let pixel = idx; pixel < idx + 8; pixel += 4) {
+                    imageData.data[pixel] = intensity;
+                    imageData.data[pixel + 1] = intensity;
+                    imageData.data[pixel + 2] = intensity;
+                    imageData.data[pixel + 3] = 255;
                 }
             }
         }
-        
+
         ctx.putImageData(imageData, 0, 0);
     }
     
