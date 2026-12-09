@@ -7,6 +7,7 @@ Course: CV583 - Computer Vision
 
 import cv2
 import numpy as np
+from itertools import combinations
 from pathlib import Path
 from typing import Optional
 import matplotlib.pyplot as plt
@@ -181,7 +182,7 @@ class DocumentScanner:
 
         Args:
             manual_corners: Optional array of shape (4, 2) with four distinct,
-                          finite corner coordinates
+                          finite corner coordinates, no three collinear
 
         Returns:
             Self for method chaining
@@ -196,6 +197,14 @@ class DocumentScanner:
                 raise ValueError(
                     "Manual corners must be four distinct, finite (x, y) points."
                 )
+            # Three collinear source points cannot map to rectangle corners.
+            for a, b, c in combinations(corners.astype(np.float64), 3):
+                ab = b - a
+                ac = c - a
+                if ab[0] * ac[1] == ab[1] * ac[0]:
+                    raise ValueError(
+                        "Manual corners must not contain three collinear points."
+                    )
             self.corner_points = corners
         else:
             raise NotImplementedError("Automatic corner detection not yet implemented")
