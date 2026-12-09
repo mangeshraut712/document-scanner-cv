@@ -89,7 +89,13 @@ class DocumentScanner:
 
         Returns:
             Self for method chaining
+
+        Raises:
+            ValueError: If detect_edges() has not been run.
         """
+        if self.edge_image is None:
+            raise ValueError("Run detect_edges() before compute_hough_transform().")
+
         # Define parameter ranges
         # Half-open [0, 180): theta=180 is theta=0 with rho negated, so including
         # both would vote every vertical line into two separate peaks.
@@ -128,7 +134,13 @@ class DocumentScanner:
 
         Returns:
             Self for method chaining
+
+        Raises:
+            ValueError: If compute_hough_transform() has not been run.
         """
+        if self.hough_transform is None:
+            raise ValueError("Run compute_hough_transform() before detect_lines().")
+
         H = self.hough_transform["H"].copy()
         theta_range = self.hough_transform["theta_range"]
         rho_range = self.hough_transform["rho_range"]
