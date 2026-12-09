@@ -230,23 +230,28 @@ class DocumentScanner {
         
         // Add loading state
         const btn = document.getElementById('processBtn');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="loading-spinner"></span> Processing...';
-        
+        const buttonContent = btn?.innerHTML;
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+        }
+
         // Use setTimeout to allow UI to update
         setTimeout(() => {
-            this.detectEdges();
-            this.computeHoughTransform();
-            this.detectLines();
-            this.updateCornerDisplay();
-            
-            btn.disabled = false;
-            btn.innerHTML = `
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polygon points="5 3 19 12 5 21 5 3"/>
-                </svg>
-                Process
-            `;
+            try {
+                this.detectEdges();
+                this.computeHoughTransform();
+                this.detectLines();
+                this.updateCornerDisplay();
+            } catch (error) {
+                console.error('Scanner processing failed', error);
+                alert('Could not process this image. Try again or choose another image.');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = buttonContent;
+                }
+            }
         }, 50);
     }
     
