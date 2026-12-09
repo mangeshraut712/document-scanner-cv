@@ -680,7 +680,7 @@ class DocumentScanner {
                     dstData.data[dstIdx] = srcData.data[srcIdx];
                     dstData.data[dstIdx + 1] = srcData.data[srcIdx + 1];
                     dstData.data[dstIdx + 2] = srcData.data[srcIdx + 2];
-                    dstData.data[dstIdx + 3] = 255;
+                    dstData.data[dstIdx + 3] = srcData.data[srcIdx + 3];
                 }
             }
         }
