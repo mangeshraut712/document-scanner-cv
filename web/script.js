@@ -627,6 +627,8 @@ class DocumentScanner {
             this.updateCornerDisplay();
         }
         document.getElementById('cornerCount').textContent = '0/4';
+        const canvas = document.getElementById('rectifiedCanvas');
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
         document.getElementById('downloadBtn').style.display = 'none';
     }
     
