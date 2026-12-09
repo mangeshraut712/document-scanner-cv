@@ -8,8 +8,48 @@ Course: CV583 - Computer Vision
 import cv2
 import numpy as np
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Tuple
 import matplotlib.pyplot as plt
+
+
+def _clip_hough_line(
+    rho: float, theta: float, width: int, height: int
+) -> Optional[Tuple[Tuple[float, float], Tuple[float, float]]]:
+    """Return endpoints of x*cos(theta) + y*sin(theta) = rho clipped to image bounds."""
+    x_min, x_max = -0.5, width - 0.5
+    y_min, y_max = -0.5, height - 0.5
+    cos_t = float(np.cos(theta))
+    sin_t = float(np.sin(theta))
+    eps = 1e-9
+
+    points = []
+    if abs(sin_t) > 1e-12:
+        for x in (x_min, x_max):
+            y = (rho - x * cos_t) / sin_t
+            if y_min - eps <= y <= y_max + eps:
+                points.append((x, float(np.clip(y, y_min, y_max))))
+    if abs(cos_t) > 1e-12:
+        for y in (y_min, y_max):
+            x = (rho - y * sin_t) / cos_t
+            if x_min - eps <= x <= x_max + eps:
+                points.append((float(np.clip(x, x_min, x_max)), y))
+
+    if len(points) < 2:
+        return None
+
+    best_pair = max(
+        (
+            (points[i], points[j])
+            for i in range(len(points))
+            for j in range(i + 1, len(points))
+        ),
+        key=lambda pair: (pair[0][0] - pair[1][0]) ** 2 + (pair[0][1] - pair[1][1]) ** 2,
+    )
+    dx = best_pair[0][0] - best_pair[1][0]
+    dy = best_pair[0][1] - best_pair[1][1]
+    if dx * dx + dy * dy < 1e-12:
+        return None
+    return best_pair
 
 
 def _require_positive_int(value: object, name: str) -> int:
@@ -345,21 +385,15 @@ class DocumentScanner:
         height, width = self.gray_image.shape
 
         for rho_idx, theta_idx in peaks:
-            rho = rho_range[rho_idx]
-            theta = np.deg2rad(theta_range[theta_idx])
+            rho = float(rho_range[rho_idx])
+            theta = float(np.deg2rad(theta_range[theta_idx]))
+            segment = _clip_hough_line(rho, theta, width, height)
+            if segment is not None:
+                (x1, y1), (x2, y2) = segment
+                ax.plot([x1, x2], [y1, y2], "r-", linewidth=2)
 
-            if abs(np.sin(theta)) > 0.1:
-                # Line is not too vertical
-                m = -np.cos(theta) / np.sin(theta)
-                b = rho / np.sin(theta)
-                x1, y1 = 0, b
-                x2, y2 = width, m * width + b
-            else:
-                # Line is vertical
-                x1 = x2 = rho / np.cos(theta)
-                y1, y2 = 0, height
-
-            ax.plot([x1, x2], [y1, y2], "r-", linewidth=2)
+        ax.set_xlim(-0.5, width - 0.5)
+        ax.set_ylim(height - 0.5, -0.5)
 
     def save_rectified(self, output_path: str):
         """
