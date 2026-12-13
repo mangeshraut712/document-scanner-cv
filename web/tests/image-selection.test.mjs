@@ -40,7 +40,11 @@ function setup() {
     scanner.setupEventListeners();
     return {
         readers, images, alerts, displayed,
-        upload: file => handlers.imageInputchange({ target: { files: [file] } }),
+        upload: file => {
+            const target = { files: [file], value: 'image.png' };
+            handlers.imageInputchange({ target });
+            return target.value;
+        },
         sample: number => handlers.example({ currentTarget: { dataset: { example: number } } })
     };
 }
@@ -82,7 +86,7 @@ test('obsolete selection errors are silent and the latest error is reported', ()
 test('rejecting an oversized upload does not cancel a pending sample', () => {
     const { upload, sample, readers, images, alerts, displayed } = setup();
     sample('2');
-    upload({ size: 10_000_001 });
+    assert.equal(upload({ size: 10_000_001 }), '');
     images[0].onload();
 
     assert.equal(readers.length, 0);

@@ -83,7 +83,9 @@ class DocumentScanner {
         
         imageInput.addEventListener('change', (e) => {
             if (e.target.files.length) {
-                this.loadImage(e.target.files[0]);
+                const file = e.target.files[0];
+                e.target.value = '';
+                this.loadImage(file);
             }
         });
         
