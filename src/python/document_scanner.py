@@ -43,7 +43,8 @@ def _clip_hough_line(
             for i in range(len(points))
             for j in range(i + 1, len(points))
         ),
-        key=lambda pair: (pair[0][0] - pair[1][0]) ** 2 + (pair[0][1] - pair[1][1]) ** 2,
+        key=lambda pair: (pair[0][0] - pair[1][0]) ** 2
+        + (pair[0][1] - pair[1][1]) ** 2,
     )
     dx = best_pair[0][0] - best_pair[1][0]
     dy = best_pair[0][1] - best_pair[1][1]
