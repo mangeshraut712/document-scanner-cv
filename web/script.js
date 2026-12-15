@@ -225,8 +225,8 @@ class DocumentScanner {
         
         if (width > maxSize || height > maxSize) {
             const scale = Math.min(maxSize / width, maxSize / height);
-            width *= scale;
-            height *= scale;
+            width = Math.max(1, width * scale);
+            height = Math.max(1, height * scale);
         }
         
         canvas.width = width;
@@ -583,8 +583,8 @@ class DocumentScanner {
         
         if (width > maxSize || height > maxSize) {
             const scale = Math.min(maxSize / width, maxSize / height);
-            width *= scale;
-            height *= scale;
+            width = Math.max(1, width * scale);
+            height = Math.max(1, height * scale);
             canvas.width = width;
             canvas.height = height;
         }
