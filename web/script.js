@@ -43,6 +43,10 @@ class DocumentScanner {
         });
     }
     
+    scrollBehavior() {
+        return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    }
+
     setupSmoothScroll() {
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', (e) => {
@@ -52,7 +56,7 @@ class DocumentScanner {
                 const target = document.querySelector(hash);
                 if (target) {
                     target.scrollIntoView({
-                        behavior: 'smooth',
+                        behavior: this.scrollBehavior(),
                         block: 'start'
                     });
                 }
@@ -207,7 +211,7 @@ class DocumentScanner {
     showPipeline() {
         const pipeline = document.getElementById('pipeline');
         pipeline.style.display = 'block';
-        pipeline.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        pipeline.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
     }
     
     displayOriginalImage() {
