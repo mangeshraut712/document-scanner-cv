@@ -52,6 +52,7 @@ A document scanning project that takes a photograph of a page, finds edges and l
 
 **🎨 Web demo**
 - Minimal black-and-white page under `web/`
+- Loading a new local image or resetting corners clears the previous rectified preview.
 - Follows `prefers-color-scheme` for a dark theme
 - Client-side preview only (no WebAssembly build)
 
