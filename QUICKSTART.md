@@ -8,10 +8,10 @@ Get up and running with the Document Scanner in under 5 minutes!
 
 1. **Open the live demo**: [https://mangeshraut712.github.io/document-scanner-cv/](https://mangeshraut712.github.io/document-scanner-cv/)
 
-2. **Or open locally**:
+2. **Or open locally**: run this from the repository root, then visit
+   [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Stop the server with Ctrl+C.
    ```bash
-   cd web
-   open index.html
+   python -m http.server 8000 --bind 127.0.0.1 --directory web
    ```
 
 3. **Use it**:
@@ -22,20 +22,20 @@ Get up and running with the Document Scanner in under 5 minutes!
 
 ### 🐍 Python (Recommended)
 
-1. **Install dependencies**:
+1. **Install dependencies** from the repository root:
    ```bash
-   pip install -r requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-2. **Run the example**:
+2. **Run the example** from the repository root. The command writes
+   `outputs/rectified/final_output_python.png` and leaves your shell at the root.
    ```bash
-   cd src/python
-   python document_scanner.py
+   (cd src/python && python document_scanner.py)
    ```
 
 3. **Use in your code**:
    ```python
-   from document_scanner import DocumentScanner
+   from src.python.document_scanner import DocumentScanner
    import numpy as np
    
    # Load and process
@@ -128,26 +128,30 @@ scanner = scanner.detectLines();
 
 ## 📝 Example Workflow
 
+From a terminal, clone the project and enter its root:
+
 ```bash
-# 1. Clone the project
 git clone https://github.com/mangeshraut712/document-scanner-cv.git
 cd document-scanner-cv
-
-# 2. Install Python dependencies (if using Python)
-pip install -r requirements.txt
-
-# 3. Try the web demo
-cd web
-open index.html
-
-# 4. Or run Python version (from the repository root)
-cd src/python
-python document_scanner.py
-
-# 5. Run tests
-cd ../../tests
-pytest -v
 ```
+
+To try the web demo, run this from the repository root, then open
+[http://127.0.0.1:8000/](http://127.0.0.1:8000/) in a browser. Stop the server
+with Ctrl+C when you're done.
+
+```bash
+python -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+For the Python demo and tests, run these from the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+(cd src/python && python document_scanner.py)
+python -m pytest tests/ -v
+```
+
+The parentheses keep the Python demo's directory change local to that command.
 
 ## 🎨 Web Demo Features
 
