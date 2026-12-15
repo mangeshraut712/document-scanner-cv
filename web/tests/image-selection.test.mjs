@@ -42,10 +42,16 @@ function setup() {
     return {
         readers, images, alerts, displayed,
         upload: file => {
+<<<<<<< HEAD
             if (input.value === file) return;
             input.value = file;
             input.files = [file];
             handlers.imageInputchange({ target: input });
+=======
+            const target = { files: [file], value: 'image.png' };
+            handlers.imageInputchange({ target });
+            return target.value;
+>>>>>>> 7f4d99962a1a0d1296436cbf75bc0f330c16d493
         },
         sample: number => handlers.example({ currentTarget: { dataset: { example: number } } })
     };
@@ -85,6 +91,7 @@ test('obsolete selection errors are silent and the latest error is reported', ()
     assert.match(alerts[0], /choose a valid image file/i);
 });
 
+<<<<<<< HEAD
 test('the same file can be picked again after viewing a sample', () => {
     const { upload, sample, readers, images, displayed } = setup();
     upload('document.png');
@@ -97,4 +104,16 @@ test('the same file can be picked again after viewing a sample', () => {
     readers[1].finish();
     images[2].onload();
     assert.deepEqual(displayed, ['document.png', 'examples/input2.png', 'document.png']);
+=======
+test('rejecting an oversized upload does not cancel a pending sample', () => {
+    const { upload, sample, readers, images, alerts, displayed } = setup();
+    sample('2');
+    assert.equal(upload({ size: 10_000_001 }), '');
+    images[0].onload();
+
+    assert.equal(readers.length, 0);
+    assert.equal(alerts.length, 1);
+    assert.match(alerts[0], /10 MB/);
+    assert.deepEqual(displayed, ['examples/input2.png']);
+>>>>>>> 7f4d99962a1a0d1296436cbf75bc0f330c16d493
 });

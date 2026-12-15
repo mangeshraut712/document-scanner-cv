@@ -87,10 +87,17 @@ class DocumentScanner {
             }
         });
         
+<<<<<<< HEAD
         imageInput.addEventListener('change', () => {
             const file = imageInput.files[0];
             if (file) {
                 imageInput.value = '';
+=======
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                const file = e.target.files[0];
+                e.target.value = '';
+>>>>>>> 7f4d99962a1a0d1296436cbf75bc0f330c16d493
                 this.loadImage(file);
             }
         });
@@ -144,6 +151,10 @@ class DocumentScanner {
     
     // ===== Image Loading =====
     loadImage(file) {
+        if (file.size > 10_000_000) {
+            alert('This image exceeds the 10 MB upload limit. Please choose a smaller file.');
+            return;
+        }
         const selection = Symbol();
         this.imageSelection = selection;
         const showUploadError = () => {
