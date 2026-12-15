@@ -199,6 +199,21 @@ class TestDocumentScanner:
         assert scanner.hough_transform is not None
         assert scanner.detected_lines is not None
 
+    @pytest.mark.parametrize(
+        ("step", "prerequisite"),
+        [
+            ("compute_hough_transform", "detect_edges"),
+            ("detect_lines", "compute_hough_transform"),
+        ],
+    )
+    def test_hough_steps_report_missing_prerequisite(
+        self, sample_image_path, step, prerequisite
+    ):
+        scanner = DocumentScanner(sample_image_path)
+
+        with pytest.raises(ValueError, match=prerequisite):
+            getattr(scanner, step)()
+
     def test_save_rectified(self, sample_image_path, tmp_path):
         """Test saving rectified image"""
         scanner = DocumentScanner(sample_image_path)
