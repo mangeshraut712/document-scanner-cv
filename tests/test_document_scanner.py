@@ -113,6 +113,32 @@ class TestDocumentScanner:
 
         np.testing.assert_array_equal(scanner.corner_points, previous)
 
+    @pytest.mark.parametrize(
+        "corners",
+        [
+            [[0, 0], [80, 80], [0, 200], [40, 40]],
+            [[0.1, 0.2], [0.2, 0.3], [0.1, 0.9], [0.3, 0.4]],
+            # Collinear before float32 rounding, ~0.0004 px off the line once stored
+            [
+                [2001.516845703125, 2265.755126953125],
+                [2113.54541015625, 2319.479736328125],
+                [1869.210205078125, 2202.306396484375],
+                [1882.1434326171875, 2514.67822265625],
+            ],
+        ],
+    )
+    def test_collinear_manual_corners_preserve_previous_selection(
+        self, sample_image_path, corners
+    ):
+        scanner = DocumentScanner(sample_image_path)
+        previous = [[50, 50], [350, 50], [350, 450], [50, 450]]
+        scanner.find_corners(previous)
+
+        with pytest.raises(ValueError, match="collinear"):
+            scanner.find_corners(corners)
+
+        np.testing.assert_array_equal(scanner.corner_points, previous)
+
     def test_corner_detection_automatic_not_implemented(self, sample_image_path):
         """Test that automatic corner detection raises NotImplementedError"""
         scanner = DocumentScanner(sample_image_path)
