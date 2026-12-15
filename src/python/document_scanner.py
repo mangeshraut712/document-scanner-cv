@@ -370,12 +370,18 @@ class DocumentScanner:
 
         Raises:
             ValueError: If the image has not been rectified.
-            OSError: If OpenCV reports that the image could not be written.
+            OSError: If the image could not be written, including unsupported formats.
         """
         if self.rectified_image is None:
             raise ValueError("No rectified image to save. Run rectify_image() first.")
 
-        if not cv2.imwrite(output_path, self.rectified_image):
+        try:
+            written = cv2.imwrite(output_path, self.rectified_image)
+        except cv2.error as error:
+            raise OSError(
+                f"Could not write rectified image to {output_path!r}"
+            ) from error
+        if not written:
             raise OSError(f"Could not write rectified image to {output_path!r}")
 
 
