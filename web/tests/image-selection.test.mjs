@@ -10,10 +10,11 @@ function setup() {
     const images = [];
     const alerts = [];
     const handlers = {};
+    const input = { value: '', files: [] };
     const Scanner = vm.runInNewContext(`${source}\nDocumentScanner`, {
         document: {
             addEventListener() {},
-            getElementById: id => ({
+            getElementById: id => Object.assign(id === 'imageInput' ? input : {}, {
                 addEventListener: (type, handler) => { handlers[id + type] = handler; }
             }),
             querySelectorAll: () => [{
@@ -40,7 +41,12 @@ function setup() {
     scanner.setupEventListeners();
     return {
         readers, images, alerts, displayed,
-        upload: file => handlers.imageInputchange({ target: { files: [file] } }),
+        upload: file => {
+            if (input.value === file) return;
+            input.value = file;
+            input.files = [file];
+            handlers.imageInputchange({ target: input });
+        },
         sample: number => handlers.example({ currentTarget: { dataset: { example: number } } })
     };
 }
@@ -77,4 +83,18 @@ test('obsolete selection errors are silent and the latest error is reported', ()
     readers[1].onerror();
     assert.equal(alerts.length, 1);
     assert.match(alerts[0], /choose a valid image file/i);
+});
+
+test('the same file can be picked again after viewing a sample', () => {
+    const { upload, sample, readers, images, displayed } = setup();
+    upload('document.png');
+    readers[0].finish();
+    images[0].onload();
+    sample('2');
+    images[1].onload();
+    upload('document.png');
+    assert.equal(readers.length, 2);
+    readers[1].finish();
+    images[2].onload();
+    assert.deepEqual(displayed, ['document.png', 'examples/input2.png', 'document.png']);
 });
