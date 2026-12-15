@@ -87,17 +87,10 @@ class DocumentScanner {
             }
         });
         
-<<<<<<< HEAD
         imageInput.addEventListener('change', () => {
             const file = imageInput.files[0];
             if (file) {
                 imageInput.value = '';
-=======
-        imageInput.addEventListener('change', (e) => {
-            if (e.target.files.length) {
-                const file = e.target.files[0];
-                e.target.value = '';
->>>>>>> 7f4d99962a1a0d1296436cbf75bc0f330c16d493
                 this.loadImage(file);
             }
         });
