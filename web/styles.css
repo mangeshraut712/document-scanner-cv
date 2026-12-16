@@ -924,3 +924,17 @@ h1, h2, h3, h4 {
     .demo .upload-box { min-height: 10rem; }
     .scanner-intro { margin-bottom: 1.25rem; }
 }
+
+@media (prefers-color-scheme: dark) {
+    .demo {
+        color-scheme: dark;
+        background: linear-gradient(160deg, #0c2427, var(--background) 65%);
+        color: var(--foreground);
+    }
+    .scanner-intro p:first-child, .demo .upload-box, .analysis summary { color: #87e5d4; }
+    .demo .upload-box:hover, .demo .upload-box:focus-within { background: #143b40; }
+    .scanner-intro p:last-child, .demo .upload-hint, .scan-pair .step-header p,
+    .result-step:has(canvas[hidden]) .preview-empty { color: #becdd3; }
+    .format-control select { background: var(--muted); border-color: #748f99; }
+    #downloadBtn { color: white; }
+}
