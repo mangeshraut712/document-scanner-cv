@@ -164,16 +164,26 @@ class DocumentScanner {
     }
     
     // ===== Image Loading =====
+    showStatus(message) {
+        const status = document.querySelector?.('#scanStatus');
+        if (status) status.textContent = message;
+        else if (message) globalThis.alert?.(message);
+    }
+
     loadImage(file) {
+        if (file.type && !['image/png', 'image/jpeg'].includes(file.type)) {
+            this.showStatus('Choose a PNG or JPG image up to 10 MB.');
+            return;
+        }
         if (file.size > 10_000_000) {
-            alert('This image exceeds the 10 MB upload limit. Please choose a smaller file.');
+            this.showStatus('This image exceeds the 10 MB upload limit. Please choose a smaller file.');
             return;
         }
         const selection = Symbol();
         this.imageSelection = selection;
         const showUploadError = () => {
             if (selection !== this.imageSelection) return;
-            alert('Could not open this image. Please choose a valid image file.');
+            this.showStatus('The selected file could not be decoded as an image. Please choose a valid image file.');
         };
         const reader = new FileReader();
         reader.onerror = showUploadError;
@@ -267,7 +277,14 @@ class DocumentScanner {
         ctx.drawImage(this.inputImage, 0, 0, width, height);
         
         this.imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        this.showStatus('');
+        this.edgeImage = null;
         this.houghAccumulator = null;
+        for (const id of ['edgeCanvas', 'houghCanvas', 'linesCanvas']) {
+            const previous = document.getElementById(id);
+            previous.width = canvas.width;
+            previous.height = canvas.height;
+        }
     }
     
     // ===== Image Processing =====
@@ -598,6 +615,7 @@ class DocumentScanner {
     }
 
     markCorner(x, y) {
+        this.showStatus('');
         this.corners.push({ x, y });
         this.updateCornerDisplay();
         
@@ -728,6 +746,7 @@ class DocumentScanner {
     }
 
     resetCorners() {
+        this.showStatus('');
         this.corners = [];
         if (this.inputImage) {
             this.updateCornerDisplay();
@@ -771,6 +790,7 @@ class DocumentScanner {
         const t = this.pageTransform();
         if (!t) {
             this.resetCorners();
+            this.showStatus('Select four distinct corners clockwise from the top left.');
             document.getElementById('cornerCount').textContent =
                 'Try again from the top left, clockwise.';
             return;

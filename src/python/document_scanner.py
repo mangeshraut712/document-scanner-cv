@@ -267,6 +267,8 @@ class DocumentScanner:
                     raise ValueError(
                         "Manual corners must not contain three collinear points."
                     )
+            if not cv2.isContourConvex(corners):
+                raise ValueError("Select corners in order around the document.")
             self.corner_points = corners
         else:
             raise NotImplementedError("Automatic corner detection not yet implemented")
@@ -308,6 +310,8 @@ class DocumentScanner:
             dtype=np.float32,
         )
 
+        if self.corner_points is None:
+            raise ValueError("Select corners before rectification")
         # Compute homography
         H = cv2.getPerspectiveTransform(self.corner_points, corners_rect)
 
@@ -466,7 +470,7 @@ class DocumentScanner:
             raise OSError(f"Could not write rectified image to {output_path!r}")
 
 
-if __name__ == "__main__":
+def run_example():
     # Example usage
     print("Document Scanner - Python Implementation")
     print("=" * 50)
@@ -501,3 +505,58 @@ if __name__ == "__main__":
     scanner.save_rectified("../../outputs/rectified/final_output_python.png")
 
     print("\nProcessing complete!")
+
+
+def run_cli():
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(
+        description="Rectify a document with manual corners"
+    )
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument(
+        "--corners", required=True, help="JSON four [x,y] points in document order"
+    )
+    parser.add_argument("--width", type=int, default=2550)
+    parser.add_argument("--height", type=int, default=3300)
+    parser.add_argument(
+        "--visualizations", help="Optional directory for all five processing plots"
+    )
+    args = parser.parse_args()
+    try:
+        scanner = DocumentScanner(args.input)
+        scanner.detect_edges().compute_hough_transform().detect_lines()
+        scanner.find_corners(json.loads(args.corners)).rectify_image(
+            args.width, args.height
+        )
+        scanner.save_rectified(args.output)
+        if args.visualizations:
+            folder = Path(args.visualizations)
+            folder.mkdir(parents=True, exist_ok=True)
+            for step in ("edges", "hough", "lines", "corners", "rectified"):
+                scanner.visualize(step, str(folder / f"{step}.png"))
+                plt.close("all")
+        print(
+            json.dumps(
+                {
+                    "output": args.output,
+                    "width": args.width,
+                    "height": args.height,
+                    "edges": int(np.count_nonzero(scanner.edge_image)),
+                    "lines": len(scanner.detected_lines["peaks"]),
+                }
+            )
+        )
+    except (ValueError, TypeError, OSError, cv2.error) as error:
+        parser.exit(1, f"Scanning failed: {error}\n")
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) == 1:
+        run_example()
+    else:
+        run_cli()

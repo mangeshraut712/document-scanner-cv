@@ -57,6 +57,14 @@ outputs/**/*.jpeg
 # OS
 Thumbs.db
 .DS_Store
+
 # Local agent tooling
 .agents/
 skills-lock.json
+
+
+# Local testing
+node_modules/
+.venv/
+.e2e/
+.pytest_cache/

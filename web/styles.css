@@ -971,3 +971,11 @@ h1, h2, h3, h4 {
     .format-control select { background: var(--muted); border-color: #748f99; }
     #downloadBtn { color: white; }
 }
+
+#scanStatus:not(:empty) { padding: .75rem 0; }
+@media (max-width: 768px), (pointer: coarse) {
+    button, .scan-pair .corner-controls button, #cornerForm button, .nav-github { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

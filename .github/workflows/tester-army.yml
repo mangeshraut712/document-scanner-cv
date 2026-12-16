@@ -1,0 +1,31 @@
+name: Tester Army scanner journeys
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    env:
+      E2E_TELEMETRY_DISABLED: '1'
+      DO_NOT_TRACK: '1'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: npx playwright install chromium --with-deps
+      - run: npm run test:python
+      - run: npm run test:tester-army
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scanner-e2e-report
+          path: .e2e/results/
+          include-hidden-files: true

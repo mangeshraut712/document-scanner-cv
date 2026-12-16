@@ -501,6 +501,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 </div>
 
+
 ---
 
 <!-- codex:project-diagram:start -->
@@ -522,3 +523,16 @@ _How the web layer connects to model or document processing logic._
 ## Temporary page counts
 
 From 6 December 2026 at 16:30 UTC until 5 January 2027 at 16:30 UTC, the GitHub Pages site counts visible page loads. It sends only a fixed site code to Supabase, without cookies, referrer, page URL or app content. The database keeps daily totals. Hosting providers may process standard network metadata. Do Not Track and Global Privacy Control opt out.
+
+## Verified local scanner flows
+
+The official keyless Tester Army suite covers seven actual browser and Python/CV/CLI journeys; the existing Python regressions are preserved. See [implemented flows, commands, fixes and concrete limits](docs/TESTER_ARMY.md). Node 22.22.3+ or 24.8+ is required for development tests. Synthetic test inputs and outputs use temporary directories; existing examples are preserved.
+
+The Python CLI accepts explicit files and corners, for example:
+
+```sh
+MPLBACKEND=Agg .venv/bin/python src/python/document_scanner.py \
+  --input /tmp/synthetic-document.png --output /tmp/rectified-document.png \
+  --corners '[[15,12],[120,20],[110,87],[22,80]]' --width 86 --height 112 \
+  --visualizations /tmp/scanner-plots
+```
