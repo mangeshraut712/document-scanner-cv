@@ -131,6 +131,27 @@ class DocumentScanner {
             this.handleCornerClick(e);
         });
         
+        const form = document.getElementById('cornerForm');
+        form.addEventListener('input', () => this.updateCornerMarker());
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!this.inputImage || this.corners.length >= 4) return;
+            const x = document.getElementById('cornerX');
+            const y = document.getElementById('cornerY');
+            this.markCorner(x.valueAsNumber, y.valueAsNumber);
+            if (this.corners.length === 4) {
+                document.getElementById('pageFormat').focus();
+            } else {
+                x.focus();
+                x.select();
+            }
+        });
+
+        document.getElementById('undoCorner').addEventListener('click', () => this.undoCorner());
+        document.getElementById('pageFormat').addEventListener('change', () => {
+            if (this.inputImage && this.corners.length === 4) this.rectifyImage();
+        });
+
         // Reset corners button
         document.getElementById('resetCorners').addEventListener('click', () => {
             this.resetCorners();
@@ -203,10 +224,10 @@ class DocumentScanner {
             ];
         } else {
             this.corners = [
-                { x: 180, y: 120 },
-                { x: 520, y: 140 },
-                { x: 500, y: 580 },
-                { x: 100, y: 550 }
+                { x: 30, y: 229 },
+                { x: 571, y: 151 },
+                { x: 727, y: 860 },
+                { x: 132, y: 985 }
             ];
         }
         this.updateCornerDisplay();
@@ -215,6 +236,14 @@ class DocumentScanner {
     showPipeline() {
         const pipeline = document.getElementById('pipeline');
         pipeline.style.display = 'block';
+        const analysis = pipeline.querySelector?.('.analysis');
+        if (analysis) {
+            analysis.open = false;
+            for (const layer of analysis.querySelectorAll('canvas')) {
+                layer.getContext('2d').clearRect(0, 0, layer.width, layer.height);
+            }
+        }
+        pipeline.focus?.({ preventScroll: true });
         pipeline.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
     }
     
@@ -262,7 +291,7 @@ class DocumentScanner {
                 this.detectEdges();
                 this.computeHoughTransform();
                 this.detectLines();
-                this.updateCornerDisplay();
+                this.updateCornerDisplay({ refreshForm: false });
             } catch (error) {
                 console.error('Scanner processing failed', error);
                 alert('Could not process this image. Try again or choose another image.');
@@ -565,6 +594,10 @@ class DocumentScanner {
         const x = (e.clientX - rect.left) * scaleX * (this.inputImage.width / canvas.width);
         const y = (e.clientY - rect.top) * scaleY * (this.inputImage.height / canvas.height);
         
+        this.markCorner(x, y);
+    }
+
+    markCorner(x, y) {
         this.corners.push({ x, y });
         this.updateCornerDisplay();
         
@@ -573,13 +606,50 @@ class DocumentScanner {
         }
     }
     
-    updateCornerDisplay() {
+    updateCornerMarker() {
+        const x = document.getElementById('cornerX');
+        const y = document.getElementById('cornerY');
+        const marker = document.getElementById('cornerMarker');
+        marker.hidden = !x.validity.valid || !y.validity.valid;
+        if (!marker.hidden) {
+            marker.style.left = `${100 * x.valueAsNumber / this.inputImage.width}%`;
+            marker.style.top = `${100 * y.valueAsNumber / this.inputImage.height}%`;
+        }
+    }
+
+    updateCornerForm(previous) {
+        const form = document.getElementById('cornerForm');
+        const marker = document.getElementById('cornerMarker');
+        form.hidden = this.corners.length === 4;
+        if (form.hidden) {
+            marker.hidden = true;
+            return;
+        }
+
+        const { width, height } = this.inputImage;
+        const right = width - 1;
+        const bottom = height - 1;
+        const [name, defaultX, defaultY] = [
+            ['Top left', 0, 0], ['Top right', right, 0],
+            ['Bottom right', right, bottom], ['Bottom left', 0, bottom]
+        ][this.corners.length];
+        document.getElementById('cornerPrompt').textContent =
+            `${name} · X from 0 to ${right}, Y from 0 to ${bottom}`;
+        const x = document.getElementById('cornerX');
+        const y = document.getElementById('cornerY');
+        x.max = right;
+        y.max = bottom;
+        x.value = Math.min(right, Math.round(previous?.x ?? defaultX));
+        y.value = Math.min(bottom, Math.round(previous?.y ?? defaultY));
+        this.updateCornerMarker();
+    }
+
+    updateCornerDisplay({ previous, refreshForm = true } = {}) {
         const canvas = document.getElementById('cornerCanvas');
         const ctx = canvas.getContext('2d');
         
-        canvas.width = this.inputImage.width;
-        canvas.height = this.inputImage.height;
-        
+        if (refreshForm) this.updateCornerForm(previous);
+
         // Scale down if too large
         const maxSize = 600;
         let width = this.inputImage.width;
@@ -589,10 +659,10 @@ class DocumentScanner {
             const scale = Math.min(maxSize / width, maxSize / height);
             width = Math.max(1, width * scale);
             height = Math.max(1, height * scale);
-            canvas.width = width;
-            canvas.height = height;
         }
-        
+        canvas.width = width;
+        canvas.height = height;
+
         ctx.drawImage(this.inputImage, 0, 0, width, height);
         
         // Scale corners
@@ -644,17 +714,31 @@ class DocumentScanner {
             ctx.stroke();
         }
         
+        const undo = document.getElementById('undoCorner');
+        if (undo) undo.disabled = this.corners.length === 0;
         // Update counter
         document.getElementById('cornerCount').textContent = `${this.corners.length}/4`;
     }
     
+    undoCorner() {
+        if (!this.corners.length) return;
+        const previous = this.corners.pop();
+        this.clearResult();
+        this.updateCornerDisplay({ previous });
+    }
+
     resetCorners() {
         this.corners = [];
         if (this.inputImage) {
             this.updateCornerDisplay();
         }
         document.getElementById('cornerCount').textContent = '0/4';
+        this.clearResult();
+    }
+
+    clearResult() {
         const canvas = document.getElementById('rectifiedCanvas');
+        canvas.hidden = true;
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
         document.getElementById('downloadBtn').style.display = 'none';
     }
@@ -691,8 +775,9 @@ class DocumentScanner {
                 'Try again from the top left, clockwise.';
             return;
         }
-        const outputWidth = Math.round(8.5 * 100);
-        const outputHeight = Math.round(11 * 100);
+        const format = document.getElementById('pageFormat')?.value;
+        const [outputWidth, outputHeight] = format === 'a4' ? [827, 1169]
+            : format === 'landscape' ? [1100, 850] : [850, 1100];
         
         const canvas = document.getElementById('rectifiedCanvas');
         const ctx = canvas.getContext('2d');
@@ -734,6 +819,7 @@ class DocumentScanner {
         }
         
         ctx.putImageData(dstData, 0, 0);
+        canvas.hidden = false;
         document.getElementById('downloadBtn').style.display = 'flex';
     }
     
