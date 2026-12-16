@@ -660,7 +660,37 @@ class DocumentScanner {
     }
     
     // ===== Rectification =====
+    // Solve the unit-square to image homography once, before sampling pixels.
+    pageTransform() {
+        const points = this.corners;
+        if (points.length !== 4) return null;
+        // In screen coordinates TL, TR, BR, BL make four positive turns.
+        for (let i = 0; i < 4; i++) {
+            const a = points[i], b = points[(i + 1) % 4], c = points[(i + 2) % 4];
+            const turn = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+            if (!Number.isFinite(turn) || turn <= 0) return null;
+        }
+        const [a, b, c, d] = points;
+        const dx1 = b.x - c.x, dx2 = d.x - c.x, dx3 = a.x - b.x + c.x - d.x;
+        const dy1 = b.y - c.y, dy2 = d.y - c.y, dy3 = a.y - b.y + c.y - d.y;
+        const det = dx1 * dy2 - dx2 * dy1;
+        const g = (dx3 * dy2 - dx2 * dy3) / det;
+        const h = (dx1 * dy3 - dx3 * dy1) / det;
+        return {
+            x: a.x, xu: b.x * (1 + g) - a.x, xv: d.x * (1 + h) - a.x,
+            y: a.y, yu: b.y * (1 + g) - a.y, yv: d.y * (1 + h) - a.y,
+            g, h
+        };
+    }
+
     rectifyImage() {
+        const t = this.pageTransform();
+        if (!t) {
+            this.resetCorners();
+            document.getElementById('cornerCount').textContent =
+                'Try again from the top left, clockwise.';
+            return;
+        }
         const outputWidth = Math.round(8.5 * 100);
         const outputHeight = Math.round(11 * 100);
         
@@ -680,26 +710,15 @@ class DocumentScanner {
         
         const dstData = ctx.createImageData(outputWidth, outputHeight);
         
-        // Bilinear interpolation mapping
+        // Inverse sampling keeps straight document edges straight in perspective.
         for (let y = 0; y < outputHeight; y++) {
+            const v = y / (outputHeight - 1);
             for (let x = 0; x < outputWidth; x++) {
-                const u = x / outputWidth;
-                const v = y / outputHeight;
-                
-                const imageX = (
-                    (1 - u) * (1 - v) * this.corners[0].x +
-                    u * (1 - v) * this.corners[1].x +
-                    u * v * this.corners[2].x +
-                    (1 - u) * v * this.corners[3].x
-                );
-                
-                const imageY = (
-                    (1 - u) * (1 - v) * this.corners[0].y +
-                    u * (1 - v) * this.corners[1].y +
-                    u * v * this.corners[2].y +
-                    (1 - u) * v * this.corners[3].y
-                );
-                
+                const u = x / (outputWidth - 1);
+                const w = 1 + t.g * u + t.h * v;
+                const imageX = (t.x + t.xu * u + t.xv * v) / w;
+                const imageY = (t.y + t.yu * u + t.yv * v) / w;
+
                 if (imageX >= 0 && imageX < srcCanvas.width && imageY >= 0 && imageY < srcCanvas.height) {
                     const srcX = Math.min(Math.round(imageX), srcCanvas.width - 1);
                     const srcY = Math.min(Math.round(imageY), srcCanvas.height - 1);

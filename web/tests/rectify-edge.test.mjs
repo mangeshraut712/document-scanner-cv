@@ -42,3 +42,31 @@ for (const [x, y, expected] of [
     assert.deepEqual([...output.slice(0, 4)], expected);
   });
 }
+
+test('a trapezoid maps the page center to its diagonal intersection', () => {
+  const scanner = Object.create(Scanner.prototype);
+  scanner.inputImage = { width, height };
+  scanner.corners = [
+    { x: 0, y: 0 }, { x: 3, y: 0 },
+    { x: 1.75, y: 2.4 }, { x: 1.25, y: 2.4 },
+  ];
+  scanner.rectifyImage();
+  const center = (550 * 850 + 425) * 4;
+  // The diagonals cross at y = 2.4 * 3 / 3.5, not the edge midpoint.
+  assert.equal(output[center + 1], 2);
+});
+
+test('crossed, repeated and collinear corners cannot produce a download', () => {
+  const a = {x: 0, y: 0}, b = {x: 3, y: 0}, c = {x: 3, y: 2}, d = {x: 0, y: 2};
+  const scanner = Object.create(Scanner.prototype);
+  scanner.inputImage = { width, height };
+  let resets = 0;
+  scanner.resetCorners = () => { resets++; };
+  for (const corners of [[a,c,b,d], [a,a,c,d], [a,{x:1,y:0},b,c]]) {
+    scanner.corners = corners;
+    output = null;
+    scanner.rectifyImage();
+    assert.ok(output === null, 'no new image');
+  }
+  assert.equal(resets, 3);
+});
