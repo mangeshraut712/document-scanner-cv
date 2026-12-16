@@ -42,6 +42,7 @@ for (const [width, height, expected] of [
     const scanner = Object.create(Scanner.prototype);
     scanner.inputImage = { width, height };
     scanner.corners = [];
+    scanner.updateCornerForm = () => {};
 
     scanner.displayOriginalImage();
     scanner.updateCornerDisplay();

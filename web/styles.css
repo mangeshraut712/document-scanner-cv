@@ -913,6 +913,39 @@ h1, h2, h3, h4 {
 .scan-pair .corner-controls { flex: 1 0 100%; gap: .5rem; }
 .scan-pair .corner-controls button { width: auto; min-height: 42px; }
 .corner-count { margin-right: auto; }
+.corner-image { position: relative; min-width: 0; }
+#cornerMarker {
+    position: absolute;
+    pointer-events: none;
+    width: 1rem;
+    height: 1rem;
+    transform: translate(-50%, -50%);
+    border: 3px solid #08685f;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px white, inset 0 0 0 1px white;
+}
+#cornerForm:not([hidden]) {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+    font-size: .875rem;
+}
+#cornerPrompt { flex-basis: 100%; }
+#cornerForm label { display: flex; align-items: center; gap: .4rem; flex: 1 0 6.5rem; }
+#cornerForm input {
+    width: 100%;
+    min-width: 0;
+    padding: .55rem;
+    background: var(--background);
+    color: inherit;
+    border: 1px solid #748f99;
+    border-radius: .5rem;
+    font: 1rem var(--font-mono);
+}
+#cornerForm button { min-height: 42px; }
+#cornerForm input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 #undoCorner:disabled { opacity: .45; cursor: default; }
 .format-control { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:1rem; font-size:.875rem; }
 .format-control select { flex:1; padding:.65rem; background:white; color:inherit; border:1px solid #b4c7cd; border-radius:.5rem; font:inherit; }

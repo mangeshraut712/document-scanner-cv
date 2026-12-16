@@ -76,7 +76,7 @@
                         <div class="step-number">01</div>
                         <div class="step-info">
                             <h4>Mark the page</h4>
-                            <p>Start at the top left and tap each corner clockwise.</p>
+                            <p>Tap the corners clockwise from the top left, or enter their pixel coordinates.</p>
                         </div>
                         <div class="corner-controls">
                             <span class="corner-count" id="cornerCount" role="status">0/4</span>
@@ -85,8 +85,17 @@
                         </div>
                     </div>
                     <div class="step-canvas-container">
-                        <canvas id="cornerCanvas" class="step-canvas interactive"></canvas>
+                        <div class="corner-image">
+                            <canvas id="cornerCanvas" class="step-canvas interactive" aria-label="Source image with marked corners"></canvas>
+                            <span id="cornerMarker" aria-hidden="true" hidden></span>
+                        </div>
                     </div>
+                    <form id="cornerForm" aria-labelledby="cornerPrompt">
+                        <p id="cornerPrompt" role="status"></p>
+                        <label>X <input id="cornerX" type="number" min="0" required aria-describedby="cornerPrompt"></label>
+                        <label>Y <input id="cornerY" type="number" min="0" required aria-describedby="cornerPrompt"></label>
+                        <button type="submit" class="btn btn-primary btn-sm">Mark corner</button>
+                    </form>
                 </div>
 
                 <!-- Step 6: Result -->

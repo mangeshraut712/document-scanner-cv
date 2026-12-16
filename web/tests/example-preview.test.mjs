@@ -73,3 +73,21 @@ test('undo keeps three points, invalidates the rendered output and accepts the n
     scanner.undoCorner();
     assert.equal(updates, 1);
 });
+
+test('example 2 marks the full form, including both bottom corners', () => {
+    const Scanner = vm.runInNewContext(source + '\nDocumentScanner;', {
+        document: { addEventListener() {} }
+    });
+    const scanner = Object.create(Scanner.prototype);
+    scanner.updateCornerDisplay = () => {};
+    scanner.setExampleCorners('2');
+
+    // Measured paper edges in the original 768 × 1024 image.
+    const edges = [[29, 228], [571, 150], [729, 861], [132, 987]];
+    assert.equal(scanner.corners.length, edges.length);
+    edges.forEach(([x, y], index) => {
+        const point = scanner.corners[index];
+        assert.ok(Math.hypot(point.x - x, point.y - y) <= 3);
+    });
+    assert.ok(scanner.pageTransform());
+});

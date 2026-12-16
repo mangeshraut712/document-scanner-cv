@@ -5,6 +5,7 @@ Open a sample or choose an image from your device. The browser reads the photo l
 ## Scan a page
 
 1. Mark the corners clockwise, starting at the top left. The samples already have four corners marked.
+   For keyboard selection, type X and Y in original image pixels and press Enter to mark each point. The ring previews the next point. The defaults follow the outer edges of the image.
 2. Use **Undo** to replace the last point or **Reset** to start over. Editing the points clears any previous download.
 3. Pick Letter, A4 or landscape to match the original page. The selected shape determines the output proportions.
 4. Choose **Download PNG** to save the preview.
@@ -14,6 +15,8 @@ Open **Explore edges, lines and the Hough transform** and choose **Run analysis*
 ## Test locally
 
 From the repository root run `node --test web/tests/*.test.mjs` and `python3 -m http.server 8080 --directory web`. Open [the local demo](http://localhost:8080). Serving the files over HTTP lets the browser read the sample pixels.
+
+With Chrome and Playwright available, run `node --test web/tests/keyboard-corners.cjs` in another terminal while the local server is running to check keyboard selection and the sample 2 scan at mobile and desktop sizes.
 
 ## 🛠️ Customization
 
