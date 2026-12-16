@@ -54,3 +54,22 @@ test('resetting corners clears the old rectified preview and hides its download'
     assert.equal(download.style.display, 'none');
     assert.equal(count.textContent, '0/4');
 });
+
+test('undo keeps three points, invalidates the rendered output and accepts the next point', () => {
+    const canvas = { width: 100, height: 60, getContext: () => ({ clearRect() {} }) };
+    const nodes = { downloadBtn: { style: { display: 'flex' } }, rectifiedCanvas: canvas };
+    const Scanner = vm.runInNewContext(source + '\nDocumentScanner;', {
+        document: { addEventListener() {}, getElementById: id => nodes[id] }
+    });
+    const scanner = Object.create(Scanner.prototype);
+    scanner.corners = [1, 2, 3, 4];
+    let updates = 0;
+    scanner.updateCornerDisplay = () => { updates++; };
+    scanner.undoCorner();
+    assert.deepEqual(scanner.corners, [1, 2, 3]);
+    assert.equal(nodes.downloadBtn.style.display, 'none');
+    assert.equal(updates, 1);
+    scanner.corners = [];
+    scanner.undoCorner();
+    assert.equal(updates, 1);
+});

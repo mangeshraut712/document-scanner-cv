@@ -131,6 +131,11 @@ class DocumentScanner {
             this.handleCornerClick(e);
         });
         
+        document.getElementById('undoCorner').addEventListener('click', () => this.undoCorner());
+        document.getElementById('pageFormat').addEventListener('change', () => {
+            if (this.inputImage && this.corners.length === 4) this.rectifyImage();
+        });
+
         // Reset corners button
         document.getElementById('resetCorners').addEventListener('click', () => {
             this.resetCorners();
@@ -215,6 +220,14 @@ class DocumentScanner {
     showPipeline() {
         const pipeline = document.getElementById('pipeline');
         pipeline.style.display = 'block';
+        const analysis = pipeline.querySelector?.('.analysis');
+        if (analysis) {
+            analysis.open = false;
+            for (const layer of analysis.querySelectorAll('canvas')) {
+                layer.getContext('2d').clearRect(0, 0, layer.width, layer.height);
+            }
+        }
+        pipeline.focus?.({ preventScroll: true });
         pipeline.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
     }
     
@@ -644,17 +657,31 @@ class DocumentScanner {
             ctx.stroke();
         }
         
+        const undo = document.getElementById('undoCorner');
+        if (undo) undo.disabled = this.corners.length === 0;
         // Update counter
         document.getElementById('cornerCount').textContent = `${this.corners.length}/4`;
     }
     
+    undoCorner() {
+        if (!this.corners.length) return;
+        this.corners.pop();
+        this.clearResult();
+        this.updateCornerDisplay();
+    }
+
     resetCorners() {
         this.corners = [];
         if (this.inputImage) {
             this.updateCornerDisplay();
         }
         document.getElementById('cornerCount').textContent = '0/4';
+        this.clearResult();
+    }
+
+    clearResult() {
         const canvas = document.getElementById('rectifiedCanvas');
+        canvas.hidden = true;
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
         document.getElementById('downloadBtn').style.display = 'none';
     }
@@ -691,8 +718,9 @@ class DocumentScanner {
                 'Try again from the top left, clockwise.';
             return;
         }
-        const outputWidth = Math.round(8.5 * 100);
-        const outputHeight = Math.round(11 * 100);
+        const format = document.getElementById('pageFormat')?.value;
+        const [outputWidth, outputHeight] = format === 'a4' ? [827, 1169]
+            : format === 'landscape' ? [1100, 850] : [850, 1100];
         
         const canvas = document.getElementById('rectifiedCanvas');
         const ctx = canvas.getContext('2d');
@@ -734,6 +762,7 @@ class DocumentScanner {
         }
         
         ctx.putImageData(dstData, 0, 0);
+        canvas.hidden = false;
         document.getElementById('downloadBtn').style.display = 'flex';
     }
     
