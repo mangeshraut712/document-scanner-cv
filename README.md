@@ -1,8 +1,8 @@
 <div align="center">
 
-# ◈ Document Scanner
+# Document Scanner
 
-**Next-Generation Document Processing with Computer Vision**
+Detect page corners and correct perspective in photographs of documents.
 
 *Powered by Advanced Edge Detection • Hough Transform • Deep Learning Ready*
 
@@ -13,13 +13,17 @@
 [![License](https://img.shields.io/badge/License-MIT-000000.svg?style=flat-square)](LICENSE)
 [![CI/CD](https://img.shields.io/badge/CI/CD-Passing-000000.svg?style=flat-square&logo=github-actions)](https://github.com)
 
-[Live Demo](https://mangeshraut712.github.io/document-scanner-cv/) · [Documentation](#-documentation) · [Quick Start](#-quick-start) · [API Reference](#-api-reference)
+[Live Demo](https://mangeshraut712.github.io/document-scanner-cv/) · [Documentation](QUICKSTART.md) · [Quick Start](#-quick-start) · [API Reference](#-api-reference)
 
 ![Hero Banner](docs/screenshots/01-home.webp)
 
 </div>
 
 ---
+
+Load a sample scan, adjust one corner and compare the rectified page with the original. Use the same sample for a local run.
+
+[Quick start](QUICKSTART.md) · [Example inputs](examples) · [Scanner code](src)
 
 ## 🌟 Overview
 
