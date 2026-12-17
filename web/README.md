@@ -70,16 +70,16 @@ This design is inspired by:
 ## 📸 Screenshots
 
 ### Hero Section
-![Hero](../docs/screenshots/hero.png)
+![Hero](../docs/screenshots/01-home.webp)
 
 ### Features Section
-![Features](../docs/screenshots/features.png)
+![Features](../docs/screenshots/02-features.webp)
 
 ### Demo Section
-![Demo](../docs/screenshots/demo.png)
+![Demo](../docs/screenshots/03-demo.webp)
 
 ### Algorithm Section
-![Algorithm](../docs/screenshots/algorithm.png)
+![Algorithm](../docs/screenshots/04-algorithm.webp)
 
 ---
 
