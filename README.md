@@ -15,7 +15,7 @@
 
 [Live Demo](https://mangeshraut712.github.io/document-scanner-cv/) · [Documentation](#-documentation) · [Quick Start](#-quick-start) · [API Reference](#-api-reference)
 
-![Hero Banner](docs/images/hero-banner.png)
+![Hero Banner](docs/screenshots/01-home.webp)
 
 </div>
 
