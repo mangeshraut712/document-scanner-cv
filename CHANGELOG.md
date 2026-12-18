@@ -2,7 +2,7 @@
 
 All notable changes to the Document Scanner project.
 
-## [2.0.0] - 2025-12-09
+## 2.0.0 - 2025-12-09
 
 ### 🎉 Complete Project Modernization
 
@@ -52,7 +52,7 @@ All notable changes to the Document Scanner project.
 - CSS browser compatibility issues
 - All linting warnings
 
-## [1.0.0] - 2025-12-XX
+## 1.0.0 - 2025-12-XX
 
 ### Initial Release
 - Basic MATLAB implementation
@@ -61,6 +61,3 @@ All notable changes to the Document Scanner project.
 - Image rectification
 
 ---
-
-[2.0.0]: https://github.com/mangeshraut712/Document-Scanner---Computer-Vision-Project/releases/tag/v2.0.0
-[1.0.0]: https://github.com/mangeshraut712/Document-Scanner---Computer-Vision-Project/releases/tag/v1.0.0

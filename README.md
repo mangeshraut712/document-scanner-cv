@@ -490,8 +490,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### ⭐ Star this repository if you find it helpful!
 
 [Report Bug](https://github.com/mangeshraut712/document-scanner-cv/issues) · 
-[Request Feature](https://github.com/mangeshraut712/document-scanner-cv/issues) · 
-[Discussions](https://github.com/mangeshraut712/document-scanner-cv/discussions)
+[Request Feature](https://github.com/mangeshraut712/document-scanner-cv/issues)
 
 </div>
 
