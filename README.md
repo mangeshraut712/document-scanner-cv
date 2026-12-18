@@ -539,3 +539,5 @@ MPLBACKEND=Agg .venv/bin/python src/python/document_scanner.py \
   --corners '[[15,12],[120,20],[110,87],[22,80]]' --width 86 --height 112 \
   --visualizations /tmp/scanner-plots
 ```
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)

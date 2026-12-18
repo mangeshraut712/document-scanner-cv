@@ -94,3 +94,7 @@ We especially welcome contributions in:
 - Check existing issues and PRs
 
 Thank you for contributing! 🎉
+
+## Documentation map
+
+See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for project references and documentation maintenance rules.
