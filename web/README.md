@@ -8,7 +8,7 @@ Open a sample or choose an image from your device. The browser reads the photo l
    For keyboard selection, type X and Y in original image pixels and press Enter to mark each point. The ring previews the next point. The defaults follow the outer edges of the image.
 2. Use **Undo** to replace the last point or **Reset** to start over. Editing the points clears any previous download.
 3. Pick Letter, A4 or landscape to match the original page. The selected shape determines the output proportions.
-4. Choose **Download PNG** to save the preview.
+4. Choose **Download PNG** to save the preview. Page edges on the image boundary retain their pixels; samples genuinely outside the image stay transparent.
 
 Open **Explore edges, lines and the Hough transform** and choose **Run analysis** to inspect the intermediate images. The analysis helps explain the geometry. You still choose the corners.
 
