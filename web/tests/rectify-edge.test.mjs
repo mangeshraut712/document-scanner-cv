@@ -70,3 +70,52 @@ test('crossed, repeated and collinear corners cannot produce a download', () => 
   }
   assert.equal(resets, 3);
 });
+
+// Use an opaque synthetic photo to make a lost boundary pixel observable.
+function countTransparentPixels(width, height, corners) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < data.length; i += 4) data.set([12, 34, 56, 255], i);
+  let output;
+  const document = {
+    addEventListener() {},
+    getElementById: (id) => id === 'rectifiedCanvas' ? {
+      getContext: () => ({
+        createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: (image) => { output = image.data; },
+      }),
+    } : { style: {} },
+    createElement: () => ({ getContext: () => ({
+      drawImage() {}, getImageData: () => ({ data }),
+    }) }),
+  };
+  const Scanner = new Function('document',
+    readFileSync(new URL('../script.js', import.meta.url), 'utf8') + '\nreturn DocumentScanner;')(document);
+  const scanner = Object.create(Scanner.prototype);
+  scanner.inputImage = { width, height };
+  scanner.corners = corners;
+  scanner.rectifyImage();
+  assert.equal(output.length, 850 * 1100 * 4);
+  let transparent = 0;
+  for (let i = 3; i < output.length; i += 4) {
+    if (output[i] === 0) transparent++;
+  }
+  return transparent;
+}
+
+const rotatedCorners = [{x:201,y:0}, {x:200,y:500}, {x:0,y:399}, {x:0,y:20}];
+const neighboringCorners = [{x:200,y:0}, {x:200,y:500}, {x:0,y:400}, {x:0,y:20}];
+const rotate = ({x,y}) => ({x:519-y,y:x});
+for (const [axis, width, height, corners, neighbor, shift] of [
+  ['x', 220, 520, rotatedCorners, neighboringCorners, ({x,y}) => ({x:x-0.2,y})],
+  ['y', 520, 220, rotatedCorners.map(rotate), neighboringCorners.map(rotate), ({x,y}) => ({x,y:y-0.2})],
+]) {
+  test(`rotated opaque page touching zero ${axis} boundary keeps every pixel`, () => {
+    assert.equal(countTransparentPixels(width, height, corners), 0);
+  });
+  test(`nearby opaque page touching zero ${axis} boundary stays opaque`, () => {
+    assert.equal(countTransparentPixels(width, height, neighbor), 0);
+  });
+  test(`rotated page genuinely outside zero ${axis} boundary stays transparent`, () => {
+    assert.equal(countTransparentPixels(width, height, corners.map(shift)), 1700);
+  });
+}

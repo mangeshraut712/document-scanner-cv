@@ -816,6 +816,9 @@ class DocumentScanner {
         const dstData = ctx.createImageData(outputWidth, outputHeight);
         
         // Inverse sampling keeps straight document edges straight in perspective.
+        // Homography roundoff can make a coordinate on the zero edge slightly negative.
+        // Allow less than a billionth of a pixel there; actual exterior samples stay clear.
+        const edgeTolerance = 1e-9;
         for (let y = 0; y < outputHeight; y++) {
             const v = y / (outputHeight - 1);
             for (let x = 0; x < outputWidth; x++) {
@@ -824,7 +827,8 @@ class DocumentScanner {
                 const imageX = (t.x + t.xu * u + t.xv * v) / w;
                 const imageY = (t.y + t.yu * u + t.yv * v) / w;
 
-                if (imageX >= 0 && imageX < srcCanvas.width && imageY >= 0 && imageY < srcCanvas.height) {
+                if (imageX >= -edgeTolerance && imageX < srcCanvas.width &&
+                    imageY >= -edgeTolerance && imageY < srcCanvas.height) {
                     const srcX = Math.min(Math.round(imageX), srcCanvas.width - 1);
                     const srcY = Math.min(Math.round(imageY), srcCanvas.height - 1);
                     const srcIdx = (srcY * srcCanvas.width + srcX) * 4;
