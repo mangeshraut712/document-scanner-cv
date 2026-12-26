@@ -269,6 +269,8 @@ class DocumentScanner:
                     )
             if not cv2.isContourConvex(corners):
                 raise ValueError("Select corners in order around the document.")
+            if not np.array_equal(self.corner_points, corners):
+                self.rectified_image = None
             self.corner_points = corners
         else:
             raise NotImplementedError("Automatic corner detection not yet implemented")
