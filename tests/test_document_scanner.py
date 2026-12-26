@@ -70,6 +70,41 @@ class TestDocumentScanner:
         H = scanner.hough_transform["H"]
         assert len(H.shape) == 2
 
+    def test_new_edges_invalidate_votes_and_lines(self, sample_image_path):
+        scanner = DocumentScanner(sample_image_path)
+        scanner.detect_edges().compute_hough_transform().detect_lines()
+        assert scanner.detected_lines["peaks"]
+        scanner.find_corners([[50, 50], [350, 50], [350, 450], [50, 450]])
+        scanner.rectify_image(60, 80)
+        scan = scanner.rectified_image
+
+        scanner.edge_threshold = 2000
+        scanner.detect_edges()
+
+        assert not scanner.edge_image.any()
+        with pytest.raises(ValueError, match="compute_hough_transform"):
+            scanner.detect_lines()
+        with pytest.raises(ValueError, match="compute_hough_transform"):
+            scanner.visualize("hough")
+        with pytest.raises(ValueError, match="detect_lines"):
+            scanner.visualize("lines")
+        scanner.compute_hough_transform().detect_lines()
+        assert not scanner.detected_lines["peaks"]
+        assert scanner.rectified_image is scan
+
+    def test_recomputing_votes_invalidates_line_overlay(self, sample_image_path):
+        scanner = DocumentScanner(sample_image_path)
+        scanner.detect_edges().compute_hough_transform().detect_lines()
+        peaks = scanner.detected_lines["peaks"]
+        assert peaks
+
+        scanner.compute_hough_transform()
+
+        with pytest.raises(ValueError, match="detect_lines"):
+            scanner.visualize("lines")
+        scanner.detect_lines()
+        assert scanner.detected_lines["peaks"] == peaks
+
     def test_line_detection(self, sample_image_path):
         """Test line detection"""
         scanner = DocumentScanner(sample_image_path)

@@ -122,6 +122,8 @@ class DocumentScanner:
 
         # Threshold
         self.edge_image = (grad_mag > self.edge_threshold).astype(np.uint8) * 255
+        self.hough_transform = None
+        self.detected_lines = None
 
         return self
 
@@ -167,6 +169,7 @@ class DocumentScanner:
             "rho_range": rho_range,
             "rho_max": rho_max,
         }
+        self.detected_lines = None
 
         return self
 

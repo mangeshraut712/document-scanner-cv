@@ -195,6 +195,8 @@ scanner.visualize("rectified", save_path="preview.png")
 scanner.save_rectified("output.png")
 ```
 
+After adjusting the edge threshold, run `scanner.detect_edges().compute_hough_transform().detect_lines()` to refresh the line overlay. Recomputing edges clears the previous transform and lines. Recomputing the transform clears the previous lines. Manual corners and their rectified image remain available.
+
 The browser demo in `web/` is a separate in-page preview. It samples the document to 850 x 1100 (about 100 DPI), not the 300 DPI Python default.
 
 ---
