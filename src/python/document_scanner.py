@@ -129,6 +129,8 @@ class DocumentScanner:
         """
         Compute Hough Transform for line detection.
 
+        Bin edge projections one angle at a time, skipping out-of-range votes.
+
         Returns:
             Self for method chaining
 
@@ -154,7 +156,10 @@ class DocumentScanner:
         for theta_idx, theta in enumerate(np.deg2rad(theta_range)):
             # Match int() truncation toward zero, including negative distances.
             rho = (x * np.cos(theta) + y * np.sin(theta)).astype(np.intp)
-            H[:, theta_idx] = np.bincount(rho + rho_max, minlength=len(rho_range))
+            valid = (rho >= -rho_max) & (rho <= rho_max)
+            H[:, theta_idx] = np.bincount(
+                rho[valid] + rho_max, minlength=len(rho_range)
+            )
 
         self.hough_transform = {
             "H": H,
@@ -264,6 +269,8 @@ class DocumentScanner:
                     )
             if not cv2.isContourConvex(corners):
                 raise ValueError("Select corners in order around the document.")
+            if not np.array_equal(self.corner_points, corners):
+                self.rectified_image = None
             self.corner_points = corners
         else:
             raise NotImplementedError("Automatic corner detection not yet implemented")
