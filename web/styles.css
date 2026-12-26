@@ -530,6 +530,12 @@ h1, h2, h3, h4 {
     background: #000;
 }
 
+#originalCanvas,
+#cornerCanvas,
+#rectifiedCanvas {
+    background: #fff;
+}
+
 .step-canvas.interactive {
     cursor: crosshair;
 }

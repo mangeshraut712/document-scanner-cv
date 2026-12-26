@@ -12,6 +12,8 @@ Open a sample or choose an image from your device. The browser reads the photo l
 
 Open **Explore edges, lines and the Hough transform** and choose **Run analysis** to inspect the intermediate images. The analysis helps explain the geometry. You still choose the corners.
 
+Transparent PNGs appear on white paper in the preview and edge analysis. The downloaded PNG keeps its transparency.
+
 ## Test locally
 
 From the repository root run `node --test web/tests/*.test.mjs` and `python3 -m http.server 8080 --directory web`. Open [the local demo](http://localhost:8080). Serving the files over HTTP lets the browser read the sample pixels.
