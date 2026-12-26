@@ -269,9 +269,9 @@ class DocumentScanner:
                     )
             if not cv2.isContourConvex(corners):
                 raise ValueError("Select corners in order around the document.")
-            # The first and last pixel centers extend half a pixel on each side.
-            # Test polygon area: a clipped page can cross the frame with all
-            # four corners outside, or miss it despite overlapping bounds.
+            # Pixel boundaries extend half a pixel beyond the outer centers.
+            # Check the intersection area with the frame. A clipped page can
+            # cross it with all corners outside or miss it despite overlapping bounds.
             height, width = self.gray_image.shape
             frame = (
                 np.array(
