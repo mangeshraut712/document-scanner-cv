@@ -239,24 +239,20 @@ class DocumentScanner {
         pipeline.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
     }
     
+    drawPreview(canvas, ctx) {
+        const { width, height } = this.inputImage;
+        const longest = Math.max(600, width, height);
+        // Use the same integer bounds for drawing, reading pixels and marking corners.
+        canvas.width = Math.max(1, Math.floor(width * 600 / longest));
+        canvas.height = Math.max(1, Math.floor(height * 600 / longest));
+        ctx.drawImage(this.inputImage, 0, 0, canvas.width, canvas.height);
+    }
+
     displayOriginalImage() {
         const canvas = document.getElementById('originalCanvas');
         const ctx = canvas.getContext('2d');
         
-        // Scale down if too large
-        const maxSize = 600;
-        let width = this.inputImage.width;
-        let height = this.inputImage.height;
-        
-        if (width > maxSize || height > maxSize) {
-            const scale = Math.min(maxSize / width, maxSize / height);
-            width = Math.max(1, width * scale);
-            height = Math.max(1, height * scale);
-        }
-        
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(this.inputImage, 0, 0, width, height);
+        this.drawPreview(canvas, ctx);
         
         this.imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         this.showStatus('');
@@ -650,20 +646,8 @@ class DocumentScanner {
         
         if (refreshForm) this.updateCornerForm(previous);
 
-        // Scale down if too large
-        const maxSize = 600;
-        let width = this.inputImage.width;
-        let height = this.inputImage.height;
-        
-        if (width > maxSize || height > maxSize) {
-            const scale = Math.min(maxSize / width, maxSize / height);
-            width = Math.max(1, width * scale);
-            height = Math.max(1, height * scale);
-        }
-        canvas.width = width;
-        canvas.height = height;
-
-        ctx.drawImage(this.inputImage, 0, 0, width, height);
+        this.drawPreview(canvas, ctx);
+        const { width, height } = canvas;
         
         // Scale corners
         const scaleX = width / this.inputImage.width;

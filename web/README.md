@@ -7,7 +7,7 @@ The header links use browser navigation. Copy the address to share a section, or
 ## Scan a page
 
 1. Mark the corners clockwise, starting at the top left. The samples already have four corners marked.
-   For keyboard selection, type X and Y in original image pixels and press Enter to mark each point. The ring previews the next point. The defaults follow the outer edges of the image.
+   For keyboard selection, type X and Y in original image pixels and press Enter to mark each point. The preview fits within 600 × 600 pixels. The ring previews the next point. The defaults follow the outer edges of the image.
 2. Use **Undo** to replace the last point or **Reset** to start over. Editing the points clears any previous download.
 3. Pick Letter, A4 or landscape to match the original page. The selected shape determines the output proportions.
 4. Choose **Download PNG** to save the preview. Page edges on the image boundary retain their pixels; samples genuinely outside the image stay transparent.
