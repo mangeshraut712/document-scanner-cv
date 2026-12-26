@@ -545,8 +545,21 @@ def run_cli():
         plots = {}
         if args.visualizations:
             folder = Path(args.visualizations)
+            output = Path(args.output)
+            plot_dir = folder.resolve()
+            if output.resolve() in (plot_dir, *plot_dir.parents):
+                raise ValueError("--output must be separate from the plot directory")
+            # Let the filesystem decide whether differently cased paths alias
+            # the directory being created. Follow a final output symlink too.
+            folder.mkdir(parents=True, exist_ok=True)
+            target = output.resolve()
+            if target.is_dir() or not target.parent.is_dir():
+                raise ValueError(f"Invalid scan destination: {output}")
+            if not cv2.haveImageWriter(args.output):
+                raise ValueError(f"Unsupported scan format: {args.output}")
+
             conflicts = []
-            paths = {"--input": Path(args.input), "--output": Path(args.output)}
+            paths = {"--input": Path(args.input), "--output": output}
             for step in ("edges", "hough", "lines", "corners", "rectified"):
                 plot = folder / f"{step}.png"
                 for flag, path in paths.items():
@@ -555,25 +568,12 @@ def run_cli():
                 plots[step] = plot
             if conflicts:
                 raise ValueError("; ".join(conflicts))
-            output = paths["--output"]
-            plot_dir = folder.resolve()
-            if output.is_dir() or output.resolve() in (plot_dir, *plot_dir.parents):
-                raise ValueError(
-                    "--output must be a file separate from the plot directory"
-                )
-            parent = output.parent.resolve()
-            if not parent.is_dir() and parent not in (plot_dir, *plot_dir.parents):
-                raise ValueError(f"Missing output directory: {parent}")
-            if not cv2.haveImageWriter(args.output):
-                raise ValueError(f"Unsupported scan format: {args.output}")
-
         scanner = DocumentScanner(args.input)
         scanner.detect_edges().compute_hough_transform().detect_lines()
         scanner.find_corners(json.loads(args.corners)).rectify_image(
             args.width, args.height
         )
         if plots:
-            folder.mkdir(parents=True, exist_ok=True)
             for step, plot in plots.items():
                 try:
                     scanner.visualize(step, str(plot))

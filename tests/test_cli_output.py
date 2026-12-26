@@ -22,7 +22,7 @@ def scan(tmp_path, monkeypatch):
     assert cv2.imwrite("page.png", image)
     Path("results").mkdir()
 
-    def run(output):
+    def run(output, folder="results"):
         monkeypatch.setattr(
             sys,
             "argv",
@@ -39,7 +39,7 @@ def scan(tmp_path, monkeypatch):
                 "--output",
                 str(output),
                 "--visualizations",
-                "results",
+                str(folder),
             ],
         )
         run_cli()
@@ -132,3 +132,22 @@ def test_invalid_destination_does_not_replace_plots(scan, output):
     with pytest.raises(SystemExit):
         scan(output)
     assert plot.read_bytes() == b"previous plot"
+
+
+def test_output_symlink_with_missing_target_parent_preserves_plots(scan):
+    plot = Path("results/edges.png")
+    plot.write_bytes(b"previous plot")
+    Path("scan.png").symlink_to("missing/target.png")
+    with pytest.raises(SystemExit):
+        scan("scan.png")
+    assert plot.read_bytes() == b"previous plot"
+
+
+def test_new_plot_folder_uses_filesystem_case_rules(scan):
+    if Path("RESULTS").is_dir():
+        scan("plots/scan.png", "Plots")
+        assert Path("Plots/scan.png").is_file()
+    else:
+        with pytest.raises(SystemExit):
+            scan("plots/scan.png", "Plots")
+        assert not Path("Plots/edges.png").exists()
