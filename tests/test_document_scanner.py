@@ -479,3 +479,26 @@ def test_visualization_reports_missing_stage_before_opening_figure(
     finally:
         for figure in set(plt.get_fignums()) - existing_figures:
             plt.close(figure)
+
+
+def test_hough_votes_match_scalar_projection(tmp_path):
+    image_path = tmp_path / "edges.png"
+    assert cv2.imwrite(str(image_path), np.zeros((7, 13), dtype=np.uint8))
+    scanner = DocumentScanner(str(image_path))
+    # Shared rows and columns create repeated votes. Obtuse angles give negative rho.
+    points = [(0, 0), (0, 12), (1, 12), (3, 4), (6, 0), (6, 12)]
+    scanner.edge_image = np.zeros((7, 13), dtype=np.uint8)
+    for y, x in points:
+        scanner.edge_image[y, x] = 255
+
+    scanner.compute_hough_transform()
+    result = scanner.hough_transform
+    expected = np.zeros_like(result["H"])
+    for angle in range(180):
+        theta = np.deg2rad(angle)
+        for y, x in points:
+            rho = int(x * np.cos(theta) + y * np.sin(theta))
+            expected[rho + result["rho_max"], angle] += 1
+
+    assert result["H"].dtype == np.uint64
+    np.testing.assert_array_equal(result["H"], expected)

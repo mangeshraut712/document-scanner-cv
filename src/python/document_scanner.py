@@ -149,17 +149,12 @@ class DocumentScanner:
         # Initialize accumulator
         H = np.zeros((len(rho_range), len(theta_range)), dtype=np.uint64)
 
-        # Find edge pixels
-        edge_pixels = np.argwhere(self.edge_image > 0)
-
-        # Accumulate votes
-        for y, x in edge_pixels:
-            for theta_idx, theta_deg in enumerate(theta_range):
-                theta = np.deg2rad(theta_deg)
-                rho = int(x * np.cos(theta) + y * np.sin(theta))
-                rho_idx = rho + rho_max
-                if 0 <= rho_idx < len(rho_range):
-                    H[rho_idx, theta_idx] += 1
+        # Project one angle at a time to avoid a pixels-by-angles temporary.
+        y, x = np.nonzero(self.edge_image > 0)
+        for theta_idx, theta in enumerate(np.deg2rad(theta_range)):
+            # Match int() truncation toward zero, including negative distances.
+            rho = (x * np.cos(theta) + y * np.sin(theta)).astype(np.intp)
+            H[:, theta_idx] = np.bincount(rho + rho_max, minlength=len(rho_range))
 
         self.hough_transform = {
             "H": H,
