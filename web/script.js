@@ -19,7 +19,6 @@ class DocumentScanner {
     init() {
         this.setupAnimations();
         this.setupEventListeners();
-        this.setupSmoothScroll();
     }
     
     // ===== Animations =====
@@ -47,23 +46,6 @@ class DocumentScanner {
         return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     }
 
-    setupSmoothScroll() {
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', (e) => {
-                const hash = anchor.getAttribute('href');
-                if (!hash || hash === '#') return;
-                e.preventDefault();
-                const target = document.querySelector(hash);
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: this.scrollBehavior(),
-                        block: 'start'
-                    });
-                }
-            });
-        });
-    }
-    
     // ===== Event Listeners =====
     setupEventListeners() {
         // File upload
