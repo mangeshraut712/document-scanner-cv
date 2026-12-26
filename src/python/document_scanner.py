@@ -273,9 +273,12 @@ class DocumentScanner:
             # Test polygon area: a clipped page can cross the frame with all
             # four corners outside, or miss it despite overlapping bounds.
             height, width = self.gray_image.shape
-            frame = np.array(
-                [[0, 0], [width, 0], [width, height], [0, height]], dtype=np.float32
-            ) - 0.5
+            frame = (
+                np.array(
+                    [[0, 0], [width, 0], [width, height], [0, height]], dtype=np.float32
+                )
+                - 0.5
+            )
             area, _ = cv2.intersectConvexConvex(corners, frame)
             if area <= 0:
                 raise ValueError("Manual corners must overlap the input image.")
