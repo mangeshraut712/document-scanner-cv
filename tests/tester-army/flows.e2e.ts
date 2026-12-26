@@ -78,3 +78,16 @@ test('375/1440 layout, light/dark/reduced motion and all visible touch buttons',
  await browser.locator('.analysis summary').click();await browser.locator('#processBtn').scrollIntoView();await app.screenshot('scanner-375');await browser.setViewport({width:1440,height:900});expect(await browser.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await browser.locator('#processBtn').scrollIntoView();await app.screenshot('scanner-1440');
  const media=JSON.parse(execFileSync('node',['tests/tester-army/media.mjs',app.baseUrl],{encoding:'utf8',timeout:90000}));expect(media.views).toBe(4);expect(media.dark).toBe(true);expect(media.reduced).toBe(true);
 });
+
+test('section links update the fragment, Tab starting point and history', async ({app,browser}) => {
+ await browser.setViewport({width:1280,height:720});
+ await app.open('/web/#demo');
+ for (const id of ['features','algorithm','about']) {
+  await browser.locator(`.nav-link[href="#${id}"]`).click();
+  expect(await browser.evaluate(()=>location.hash)).toBe('#'+id);
+ }
+ await browser.keyboard.press('Tab');
+ expect(await browser.evaluate(()=>document.activeElement.matches('#about a[href$="#readme"]'))).toBe(true);
+ await browser.back();
+ expect(await browser.evaluate(()=>location.hash)).toBe('#algorithm');
+});

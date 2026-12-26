@@ -915,6 +915,8 @@ h1, h2, h3, h4 {
 .corner-count { margin-right: auto; }
 .corner-image { position: relative; min-width: 0; }
 #cornerMarker {
+    /* The coordinate preview must track each keystroke without interpolation. */
+    transition-property: none;
     position: absolute;
     pointer-events: none;
     width: 1rem;

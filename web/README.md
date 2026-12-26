@@ -2,6 +2,8 @@
 
 Open a sample or choose an image from your device. The browser reads the photo locally and draws the corrected page on a canvas.
 
+The header links use browser navigation. Copy the address to share a section, or use Back to return to the previous section. The page follows your reduced-motion preference.
+
 ## Scan a page
 
 1. Mark the corners clockwise, starting at the top left. The samples already have four corners marked.
