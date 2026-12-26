@@ -93,3 +93,42 @@ def test_distinct_output_matches_report_and_pixels(scan, capsys):
     assert saved.shape[:2] == (report["height"], report["width"])
     np.testing.assert_array_equal(saved, original)
     assert len(list(output.parent.glob("*.png"))) == 6
+
+
+def test_all_conflicting_flags_are_reported(scan, capsys):
+    os.link("page.png", "results/edges.png")
+    with pytest.raises(SystemExit):
+        scan("results/lines.png")
+    message = capsys.readouterr().err
+    assert "--input" in message and "--output" in message
+    assert not Path("results/lines.png").exists()
+
+
+def test_unavailable_plot_folder_preserves_scan(scan):
+    Path("results").rename("elsewhere")
+    Path("results").write_bytes(b"not a directory")
+    output = Path("scan.png")
+    output.write_bytes(b"previous scan")
+    with pytest.raises(SystemExit):
+        scan(output)
+    assert output.read_bytes() == b"previous scan"
+
+
+def test_failed_plot_does_not_publish_new_scan(scan, monkeypatch):
+    def fail_third_plot(self, step, path):
+        if step == "lines":
+            raise OSError("plot write failed")
+
+    monkeypatch.setattr("document_scanner.DocumentScanner.visualize", fail_third_plot)
+    with pytest.raises(SystemExit):
+        scan("scan.png")
+    assert not Path("scan.png").exists()
+
+
+@pytest.mark.parametrize("output", ["missing/scan.png", "scan.unknown", "results"])
+def test_invalid_destination_does_not_replace_plots(scan, output):
+    plot = Path("results/edges.png")
+    plot.write_bytes(b"previous plot")
+    with pytest.raises(SystemExit):
+        scan(output)
+    assert plot.read_bytes() == b"previous plot"
