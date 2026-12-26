@@ -509,6 +509,20 @@ def run_example():
     print("\nProcessing complete!")
 
 
+def _conflicts_with_plot(path: Path, plot: Path) -> bool:
+    """Check aliases of existing files and reserved names for new scans."""
+    if path.exists() and plot.exists() and path.samefile(plot):
+        return True
+    path, plot = path.resolve(), plot.resolve()
+    if path.name.casefold() != plot.name.casefold():
+        return False
+    return path.parent == plot.parent or (
+        path.parent.exists()
+        and plot.parent.exists()
+        and path.parent.samefile(plot.parent)
+    )
+
+
 def run_cli():
     import argparse
     import json
@@ -528,17 +542,27 @@ def run_cli():
     )
     args = parser.parse_args()
     try:
+        plots = {}
+        if args.visualizations:
+            folder = Path(args.visualizations)
+            paths = {"--input": Path(args.input), "--output": Path(args.output)}
+            for step in ("edges", "hough", "lines", "corners", "rectified"):
+                plot = folder / f"{step}.png"
+                for flag, path in paths.items():
+                    if _conflicts_with_plot(path, plot):
+                        raise ValueError(f"{flag} conflicts with visualization {plot}")
+                plots[step] = plot
+
         scanner = DocumentScanner(args.input)
         scanner.detect_edges().compute_hough_transform().detect_lines()
         scanner.find_corners(json.loads(args.corners)).rectify_image(
             args.width, args.height
         )
         scanner.save_rectified(args.output)
-        if args.visualizations:
-            folder = Path(args.visualizations)
+        if plots:
             folder.mkdir(parents=True, exist_ok=True)
-            for step in ("edges", "hough", "lines", "corners", "rectified"):
-                scanner.visualize(step, str(folder / f"{step}.png"))
+            for step, plot in plots.items():
+                scanner.visualize(step, str(plot))
                 plt.close("all")
         print(
             json.dumps(
