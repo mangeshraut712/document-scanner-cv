@@ -6,10 +6,14 @@ import vm from 'node:vm';
 const source = fs.readFileSync(new URL('../script.js', import.meta.url), 'utf8');
 
 for (const [width, height, expected] of [
+  [650, 600, [600, 553]],
+  [600, 650, [553, 600]],
+  [625, 600, [600, 576]],
+  [320, 240, [320, 240]],
   [1, 1200, [1, 600]],
   [1200, 1, [600, 1]],
 ]) {
-  test(`${width}×${height} image has nonempty original and corner previews`, () => {
+  test(`${width}×${height} image uses the same integer bounds for pixels and corners`, () => {
     const canvases = new Map();
     const document = {
       addEventListener() {},
@@ -23,6 +27,13 @@ for (const [width, height, expected] of [
             get height() { return this.h; },
             getContext() {
               return {
+                beginPath() {},
+                fill() {},
+                stroke() {},
+                arc(x, y) {
+                  assert.equal(x, canvas.width / 2);
+                  assert.equal(y, canvas.height / 2);
+                },
                 drawImage(_image, _x, _y, w, h) {
                   assert.deepEqual([w, h], [canvas.width, canvas.height]);
                 },
@@ -41,7 +52,7 @@ for (const [width, height, expected] of [
     const Scanner = vm.runInNewContext(`${source}\nDocumentScanner`, { document });
     const scanner = Object.create(Scanner.prototype);
     scanner.inputImage = { width, height };
-    scanner.corners = [];
+    scanner.corners = [{ x: width / 2, y: height / 2 }];
     scanner.updateCornerForm = () => {};
 
     scanner.displayOriginalImage();
