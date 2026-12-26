@@ -532,7 +532,9 @@ From 6 December 2026 at 16:30 UTC until 5 January 2027 at 16:30 UTC, the GitHub 
 
 The official keyless Tester Army suite covers seven actual browser and Python/CV/CLI journeys; the existing Python regressions are preserved. See [implemented flows, commands, fixes and concrete limits](docs/TESTER_ARMY.md). Node 22.22.3+ or 24.8+ is required for development tests. Synthetic test inputs and outputs use temporary directories; existing examples are preserved.
 
-The Python CLI accepts explicit files and corners, for example:
+The Python scanner accepts partially clipped pages, including selections that surround the photo. The selected area must overlap the image. A selection entirely outside the image or touching only its border is rejected before writing the output.
+
+To scan a file with explicit corners, run
 
 ```sh
 MPLBACKEND=Agg .venv/bin/python src/python/document_scanner.py \
