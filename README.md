@@ -227,7 +227,8 @@ class DocumentScanner:
 
     def find_corners(self, manual_corners: np.ndarray | None = None) -> DocumentScanner:
         """Set four distinct, finite (x, y) corners. Invalid points raise ValueError.
-        Omitting them raises NotImplementedError.
+        Changing the corners clears the previous scan. Run rectify_image() again
+        before saving or previewing it. Omitting corners raises NotImplementedError.
         """
 
     def rectify_image(
