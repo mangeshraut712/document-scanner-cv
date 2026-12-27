@@ -2,12 +2,15 @@
 
 import json
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
 
-from src.python.document_scanner import run_cli
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "python"))
+
+from document_scanner import run_cli
 
 
 def test_rotated_page_and_reversed_winding(tmp_path, monkeypatch, capsys):
