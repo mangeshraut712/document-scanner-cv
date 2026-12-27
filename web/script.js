@@ -811,8 +811,9 @@ class DocumentScanner {
                         const dy = (j + 0.5) / ny - 0.5;
                         for (let i = 0; i < nx; i++) {
                             const dx = (i + 0.5) / nx - 0.5;
-                            const sx = Math.round(imageX + dx * ux + dy * vx);
-                            const sy = Math.round(imageY + dx * uy + dy * vy);
+                            // At even reductions adjacent footprints must agree on half-pixel ties.
+                            const sx = Math.round(imageX + dx * ux + dy * vx + edgeTolerance);
+                            const sy = Math.round(imageY + dx * uy + dy * vy + edgeTolerance);
                             const srcX = Math.max(0, Math.min(sx, srcCanvas.width - 1));
                             const srcY = Math.max(0, Math.min(sy, srcCanvas.height - 1));
                             const k = (srcY * srcCanvas.width + srcX) * 4;

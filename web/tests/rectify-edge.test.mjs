@@ -120,11 +120,10 @@ for (const [axis, width, height, corners, neighbor, shift] of [
   });
 }
 
-test('threefold reduction keeps one-pixel rules at every source phase', () => {
-  const width = 850, height = 3298;
+function checkRules(factor, rows) {
+  const width = 850, height = 1099 * factor + 1;
   const pixels = new Uint8ClampedArray(width * height * 4).fill(255);
-  for (let phase = 0; phase < 3; phase++) {
-    const row = 300 * (phase + 1) + phase;
+  for (const row of rows) {
     for (let x = 0; x < width; x++) pixels[(row * width + x) * 4] = 0;
   }
   const fixture = {
@@ -137,10 +136,21 @@ test('threefold reduction keeps one-pixel rules at every source phase', () => {
     readFileSync(new URL('../script.js', import.meta.url), 'utf8') + '\nreturn DocumentScanner;')(fixture);
   const scanner = Object.create(Page.prototype);
   scanner.inputImage = { width, height };
-  scanner.corners = [{x:0,y:0}, {x:849,y:0}, {x:849,y:3297}, {x:0,y:3297}];
+  scanner.corners = [{x:0,y:0}, {x:849,y:0}, {x:849,y:height - 1}, {x:0,y:height - 1}];
   scanner.rectifyImage();
-  for (const y of [100, 200, 301]) {
+  for (const row of rows) {
+    const y = Math.floor((row + Math.floor((factor - 1) / 2)) / factor);
     const start = (y * 850 + 400) * 4;
-    assert.deepEqual([...output.slice(start, start + 4)], [170, 255, 255, 255]);
+    const expected = new Uint8ClampedArray([255 * (factor - 1) / factor, 255, 255, 255]);
+    assert.deepEqual(output.slice(start, start + 4), expected, `source row ${row}`);
   }
+}
+
+test('threefold reduction keeps one-pixel rules at every source phase', () => {
+  checkRules(3, [300, 601, 902]);
+});
+
+test('even reductions round half-pixel ties consistently across adjacent rows', () => {
+  checkRules(2, [371, 971, 1151]);
+  checkRules(4, [2302]);
 });
