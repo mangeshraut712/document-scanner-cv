@@ -154,3 +154,9 @@ test('even reductions round half-pixel ties consistently across adjacent rows', 
   checkRules(2, [371, 971, 1151]);
   checkRules(4, [2302]);
 });
+
+test('reductions retain rules one pixel inside the selected top and bottom edges', () => {
+  checkRules(2, [1]);
+  checkRules(3, [1, 1099 * 3 - 1]);
+  checkRules(4, [2, 1099 * 4 - 1]);
+});

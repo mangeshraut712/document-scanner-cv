@@ -787,6 +787,14 @@ class DocumentScanner {
         const edgeTolerance = 1e-9;
         const sampleCount = (dx, dy) =>
             Math.min(8, Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) - edgeTolerance)));
+        // Keep the inward half of each boundary footprint. Clamp only the
+        // outward samples to the selected edge so the surrounding desk stays out.
+        const offset = (index, count, position, size) => {
+            const delta = (index + 0.5) / count - 0.5;
+            if (position === 0) return Math.max(0, delta);
+            if (position === size - 1) return Math.min(0, delta);
+            return delta;
+        };
         for (let y = 0; y < outputHeight; y++) {
             const v = y / (outputHeight - 1);
             for (let x = 0; x < outputWidth; x++) {
@@ -802,15 +810,14 @@ class DocumentScanner {
                     const uy = (t.yu - imageY * t.g) / (w * (outputWidth - 1));
                     const vx = (t.xv - imageX * t.h) / (w * (outputHeight - 1));
                     const vy = (t.yv - imageY * t.h) / (w * (outputHeight - 1));
-                    // Bound work on large photos; keep the marked boundary centers.
-                    const nx = x === 0 || x === outputWidth - 1 ? 1 : sampleCount(ux, uy);
-                    const ny = y === 0 || y === outputHeight - 1 ? 1 : sampleCount(vx, vy);
+                    const nx = sampleCount(ux, uy);
+                    const ny = sampleCount(vx, vy);
                     const dstIdx = (y * outputWidth + x) * 4;
                     let red = 0, green = 0, blue = 0, alpha = 0;
                     for (let j = 0; j < ny; j++) {
-                        const dy = (j + 0.5) / ny - 0.5;
+                        const dy = offset(j, ny, y, outputHeight);
                         for (let i = 0; i < nx; i++) {
-                            const dx = (i + 0.5) / nx - 0.5;
+                            const dx = offset(i, nx, x, outputWidth);
                             // At even reductions adjacent footprints must agree on half-pixel ties.
                             const sx = Math.round(imageX + dx * ux + dy * vx + edgeTolerance);
                             const sy = Math.round(imageY + dx * uy + dy * vy + edgeTolerance);
