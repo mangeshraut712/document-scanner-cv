@@ -516,13 +516,22 @@ def run_cli():
     import argparse
     import json
 
+    def select_clockwise_corners(scanner, points):
+        scanner.find_corners(points)
+        # Image coordinates increase downward, so clockwise area is positive.
+        if cv2.contourArea(scanner.corner_points, oriented=True) < 0:
+            raise ValueError("Select corners clockwise from the document's top left.")
+        return scanner
+
     parser = argparse.ArgumentParser(
         description="Rectify a document with manual corners"
     )
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument(
-        "--corners", required=True, help="JSON four [x,y] points in document order"
+        "--corners",
+        required=True,
+        help="Four JSON [x,y] points clockwise from the document's top left",
     )
     parser.add_argument("--width", type=int, default=2550)
     parser.add_argument("--height", type=int, default=3300)
@@ -533,7 +542,7 @@ def run_cli():
     try:
         scanner = DocumentScanner(args.input)
         scanner.detect_edges().compute_hough_transform().detect_lines()
-        scanner.find_corners(json.loads(args.corners)).rectify_image(
+        select_clockwise_corners(scanner, json.loads(args.corners)).rectify_image(
             args.width, args.height
         )
         scanner.save_rectified(args.output)
