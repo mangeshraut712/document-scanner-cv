@@ -119,3 +119,28 @@ for (const [axis, width, height, corners, neighbor, shift] of [
     assert.equal(countTransparentPixels(width, height, corners.map(shift)), 1700);
   });
 }
+
+test('threefold reduction keeps one-pixel rules at every source phase', () => {
+  const width = 850, height = 3298;
+  const pixels = new Uint8ClampedArray(width * height * 4).fill(255);
+  for (let phase = 0; phase < 3; phase++) {
+    const row = 300 * (phase + 1) + phase;
+    for (let x = 0; x < width; x++) pixels[(row * width + x) * 4] = 0;
+  }
+  const fixture = {
+    ...document,
+    createElement: () => ({ getContext: () => ({
+      drawImage() {}, getImageData: () => ({ data: pixels }),
+    }) }),
+  };
+  const Page = new Function('document',
+    readFileSync(new URL('../script.js', import.meta.url), 'utf8') + '\nreturn DocumentScanner;')(fixture);
+  const scanner = Object.create(Page.prototype);
+  scanner.inputImage = { width, height };
+  scanner.corners = [{x:0,y:0}, {x:849,y:0}, {x:849,y:3297}, {x:0,y:3297}];
+  scanner.rectifyImage();
+  for (const y of [100, 200, 301]) {
+    const start = (y * 850 + 400) * 4;
+    assert.deepEqual([...output.slice(start, start + 4)], [170, 255, 255, 255]);
+  }
+});

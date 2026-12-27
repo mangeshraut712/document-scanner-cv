@@ -785,6 +785,8 @@ class DocumentScanner {
         // Homography roundoff can make a coordinate on the zero edge slightly negative.
         // Allow less than a billionth of a pixel there; actual exterior samples stay clear.
         const edgeTolerance = 1e-9;
+        const sampleCount = (dx, dy) =>
+            Math.min(8, Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) - edgeTolerance)));
         for (let y = 0; y < outputHeight; y++) {
             const v = y / (outputHeight - 1);
             for (let x = 0; x < outputWidth; x++) {
@@ -795,15 +797,38 @@ class DocumentScanner {
 
                 if (imageX >= -edgeTolerance && imageX < srcCanvas.width &&
                     imageY >= -edgeTolerance && imageY < srcCanvas.height) {
-                    const srcX = Math.min(Math.round(imageX), srcCanvas.width - 1);
-                    const srcY = Math.min(Math.round(imageY), srcCanvas.height - 1);
-                    const srcIdx = (srcY * srcCanvas.width + srcX) * 4;
+                    // Local source steps for one output pixel along each page axis.
+                    const ux = (t.xu - imageX * t.g) / (w * (outputWidth - 1));
+                    const uy = (t.yu - imageY * t.g) / (w * (outputWidth - 1));
+                    const vx = (t.xv - imageX * t.h) / (w * (outputHeight - 1));
+                    const vy = (t.yv - imageY * t.h) / (w * (outputHeight - 1));
+                    // Bound work on large photos; keep the marked boundary centers.
+                    const nx = x === 0 || x === outputWidth - 1 ? 1 : sampleCount(ux, uy);
+                    const ny = y === 0 || y === outputHeight - 1 ? 1 : sampleCount(vx, vy);
                     const dstIdx = (y * outputWidth + x) * 4;
-                    
-                    dstData.data[dstIdx] = srcData.data[srcIdx];
-                    dstData.data[dstIdx + 1] = srcData.data[srcIdx + 1];
-                    dstData.data[dstIdx + 2] = srcData.data[srcIdx + 2];
-                    dstData.data[dstIdx + 3] = srcData.data[srcIdx + 3];
+                    let red = 0, green = 0, blue = 0, alpha = 0;
+                    for (let j = 0; j < ny; j++) {
+                        const dy = (j + 0.5) / ny - 0.5;
+                        for (let i = 0; i < nx; i++) {
+                            const dx = (i + 0.5) / nx - 0.5;
+                            const sx = Math.round(imageX + dx * ux + dy * vx);
+                            const sy = Math.round(imageY + dx * uy + dy * vy);
+                            const srcX = Math.max(0, Math.min(sx, srcCanvas.width - 1));
+                            const srcY = Math.max(0, Math.min(sy, srcCanvas.height - 1));
+                            const k = (srcY * srcCanvas.width + srcX) * 4;
+                            const opacity = srcData.data[k + 3];
+                            red += srcData.data[k] * opacity;
+                            green += srcData.data[k + 1] * opacity;
+                            blue += srcData.data[k + 2] * opacity;
+                            alpha += opacity;
+                        }
+                    }
+                    if (alpha) {
+                        dstData.data[dstIdx] = red / alpha;
+                        dstData.data[dstIdx + 1] = green / alpha;
+                        dstData.data[dstIdx + 2] = blue / alpha;
+                        dstData.data[dstIdx + 3] = alpha / (nx * ny);
+                    }
                 }
             }
         }

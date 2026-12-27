@@ -10,7 +10,7 @@ The header links use browser navigation. Copy the address to share a section, or
    For keyboard selection, type X and Y in original image pixels and press Enter to mark each point. The preview fits within 600 × 600 pixels. The ring previews the next point. The defaults follow the outer edges of the image.
 2. Use **Undo** to replace the last point or **Reset** to start over. Editing the points clears any previous download.
 3. Pick Letter, A4 or landscape to match the original page. The selected shape determines the output proportions.
-4. Choose **Download PNG** to save the preview. Page edges on the image boundary retain their pixels; samples genuinely outside the image stay transparent.
+4. Choose **Download PNG** to save the preview. When reducing a large page, the scanner averages up to 8 × 8 samples per output pixel to keep fine lines visible. Extremely fine details may still be lost at higher reductions. Page edges on the image boundary retain their pixels; samples genuinely outside the image stay transparent.
 
 Open **Explore edges, lines and the Hough transform** and choose **Run analysis** to inspect the intermediate images. The analysis helps explain the geometry. You still choose the corners.
 
