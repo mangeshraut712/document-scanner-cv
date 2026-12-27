@@ -69,6 +69,41 @@ def _require_positive_int(value: object, name: str) -> int:
     return size
 
 
+def _read_page(image_path: str) -> Optional[np.ndarray]:
+    """Flatten PNG transparency onto paper before edge detection and warping."""
+    if Path(image_path).suffix.lower() != ".png":
+        return cv2.imread(image_path)
+
+    page = cv2.imread(image_path, cv2.IMREAD_UNCHANGED)
+    if page is None:
+        return None
+    if page.ndim == 3 and page.shape[2] == 4:
+        # OpenCV expands grayscale + alpha and indexed transparency to BGRA.
+        maximum = np.iinfo(page.dtype).max
+        alpha = page[:, :, 3:].astype(np.float32) / maximum
+        ink = page[:, :, :3].astype(np.float32) / maximum
+        return np.rint(255 * (1 - alpha * (1 - ink))).astype(np.uint8)
+
+    if page.ndim == 2:
+        # OpenCV drops the PNG transparency key on grayscale images.
+        from PIL import Image
+
+        with open(image_path, "rb") as stream, Image.open(stream) as source:
+            key = source.info.get("transparency")
+            if source.format == "PNG" and isinstance(key, int):
+                # PNG's IHDR stores bit depth after width and height. OpenCV
+                # expands 1, 2 and 4 bit samples to bytes, but tRNS does not.
+                stream.seek(24)
+                depth = stream.read(1)[0]
+                if depth in (1, 2, 4):
+                    key = key * 255 // ((1 << depth) - 1)
+                page[page == key] = np.iinfo(page.dtype).max
+
+    if page.dtype == np.uint16:
+        page = (page >> 8).astype(np.uint8)
+    return cv2.cvtColor(page, cv2.COLOR_GRAY2BGR) if page.ndim == 2 else page
+
+
 class DocumentScanner:
     """
     A class for detecting and rectifying documents in images.
@@ -83,7 +118,7 @@ class DocumentScanner:
         Args:
             image_path: Path to the input image file
         """
-        self.input_image = cv2.imread(image_path)
+        self.input_image = _read_page(image_path)
         if self.input_image is None:
             raise ValueError(f"Could not load image from {image_path}")
 
