@@ -58,3 +58,24 @@ def test_transparent_color_key_becomes_paper(tmp_path, mode, key):
     scanner = DocumentScanner(str(source))
     assert np.all(scanner.input_image[:, :16] == 255)
     assert np.all(scanner.input_image[:, 16:] == (255 if mode == "1" else 0))
+
+
+@pytest.mark.parametrize("orientation", range(1, 9))
+@pytest.mark.parametrize("mode", ["RGB", "RGBA", "L", "LA"])
+def test_png_display_orientation(tmp_path, orientation, mode):
+    from PIL import ImageOps
+
+    page = Image.new("RGBA", (36, 24), (0, 0, 0, 0))
+    page.paste((0, 0, 0, 128), (2, 3, 15, 12))
+    page.paste((210, 90, 40, 255), (23, 14, 34, 20))
+    source = tmp_path / "oriented.png"
+    exif = Image.Exif()
+    exif[274] = orientation
+    page.convert(mode).save(source, exif=exif)
+    with Image.open(source) as stored:
+        displayed = ImageOps.exif_transpose(stored).convert("RGBA")
+    paper = Image.new("RGB", displayed.size, "white")
+    paper.paste(displayed, mask=displayed.getchannel("A"))
+    np.testing.assert_array_equal(
+        DocumentScanner(str(source)).input_image, np.asarray(paper)[:, :, ::-1]
+    )

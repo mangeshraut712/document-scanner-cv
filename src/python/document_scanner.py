@@ -77,27 +77,36 @@ def _read_page(image_path: str) -> Optional[np.ndarray]:
     page = cv2.imread(image_path, cv2.IMREAD_UNCHANGED)
     if page is None:
         return None
+    from PIL import Image
+
+    # IMREAD_UNCHANGED preserves alpha and bit depth but skips orientation.
+    # Transform all channels together so corners use displayed coordinates.
+    with open(image_path, "rb") as stream, Image.open(stream) as source:
+        orientation = source.getexif().get(274, 1)
+        key = source.info.get("transparency")
+        if page.ndim == 2 and source.format == "PNG" and isinstance(key, int):
+            # OpenCV drops grayscale tRNS and expands sub-byte samples.
+            stream.seek(24)  # IHDR bit depth follows width and height.
+            depth = stream.read(1)[0]
+            if depth in (1, 2, 4):
+                key = key * 255 // ((1 << depth) - 1)
+            page[page == key] = np.iinfo(page.dtype).max
+
+    if orientation in (5, 6, 7, 8):
+        page = cv2.transpose(page)
+    if orientation in (2, 6):
+        page = cv2.flip(page, 1)
+    elif orientation in (3, 7):
+        page = cv2.flip(page, -1)
+    elif orientation in (4, 8):
+        page = cv2.flip(page, 0)
+
     if page.ndim == 3 and page.shape[2] == 4:
         # OpenCV expands grayscale + alpha and indexed transparency to BGRA.
         maximum = np.iinfo(page.dtype).max
         alpha = page[:, :, 3:].astype(np.float32) / maximum
         ink = page[:, :, :3].astype(np.float32) / maximum
         return np.rint(255 * (1 - alpha * (1 - ink))).astype(np.uint8)
-
-    if page.ndim == 2:
-        # OpenCV drops the PNG transparency key on grayscale images.
-        from PIL import Image
-
-        with open(image_path, "rb") as stream, Image.open(stream) as source:
-            key = source.info.get("transparency")
-            if source.format == "PNG" and isinstance(key, int):
-                # PNG's IHDR stores bit depth after width and height. OpenCV
-                # expands 1, 2 and 4 bit samples to bytes, but tRNS does not.
-                stream.seek(24)
-                depth = stream.read(1)[0]
-                if depth in (1, 2, 4):
-                    key = key * 255 // ((1 << depth) - 1)
-                page[page == key] = np.iinfo(page.dtype).max
 
     if page.dtype == np.uint16:
         page = (page >> 8).astype(np.uint8)
