@@ -105,6 +105,8 @@ python -m http.server 8000 --directory web
 
 ### Python (Recommended)
 
+For the Python CLI, start at the document's top left and list the corners clockwise, even when the photograph is rotated. The CLI rejects reversed order before saving to avoid a mirrored scan.
+
 ```bash
 # Install dependencies
 pip install -r requirements.txt
