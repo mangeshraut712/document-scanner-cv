@@ -11,6 +11,11 @@ from itertools import combinations
 from pathlib import Path
 from typing import Optional, Tuple
 import matplotlib.pyplot as plt
+from PIL import Image
+
+LETTER_DPI = 300
+LETTER_WIDTH = int(8.5 * LETTER_DPI)
+LETTER_HEIGHT = 11 * LETTER_DPI
 
 
 def _clip_hough_line(
@@ -294,9 +299,9 @@ class DocumentScanner:
             Self for method chaining
         """
         if output_width is None:
-            output_width = int(8.5 * 300)
+            output_width = LETTER_WIDTH
         if output_height is None:
-            output_height = int(11 * 300)
+            output_height = LETTER_HEIGHT
 
         output_width = _require_positive_int(output_width, "output_width")
         output_height = _require_positive_int(output_height, "output_height")
@@ -466,8 +471,22 @@ class DocumentScanner:
             raise ValueError("No rectified image to save. Run rectify_image() first.")
 
         try:
+            suffix = Path(output_path).suffix.lower()
+            letter = self.rectified_image.shape[:2] == (LETTER_HEIGHT, LETTER_WIDTH)
+            if letter and suffix in {".png", ".jpg", ".jpeg", ".tif", ".tiff"}:
+                # OpenCV does not consistently write physical density across codecs.
+                options = {}
+                if suffix in {".jpg", ".jpeg"}:
+                    options["quality"] = 95  # Match OpenCV's default JPEG quality.
+                elif suffix in {".tif", ".tiff"}:
+                    options["compression"] = "tiff_lzw"
+                rgb = cv2.cvtColor(self.rectified_image, cv2.COLOR_BGR2RGB)
+                Image.fromarray(rgb).save(
+                    output_path, dpi=(LETTER_DPI, LETTER_DPI), **options
+                )
+                return
             written = cv2.imwrite(output_path, self.rectified_image)
-        except cv2.error as error:
+        except (cv2.error, OSError, ValueError) as error:
             raise OSError(
                 f"Could not write rectified image to {output_path!r}"
             ) from error
@@ -524,8 +543,8 @@ def run_cli():
     parser.add_argument(
         "--corners", required=True, help="JSON four [x,y] points in document order"
     )
-    parser.add_argument("--width", type=int, default=2550)
-    parser.add_argument("--height", type=int, default=3300)
+    parser.add_argument("--width", type=int, default=LETTER_WIDTH)
+    parser.add_argument("--height", type=int, default=LETTER_HEIGHT)
     parser.add_argument(
         "--visualizations", help="Optional directory for all five processing plots"
     )

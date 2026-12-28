@@ -197,6 +197,10 @@ scanner.save_rectified("output.png")
 
 After adjusting the edge threshold, run `scanner.detect_edges().compute_hough_transform().detect_lines()` to refresh the line overlay. Recomputing edges clears the previous transform and lines. Recomputing the transform clears the previous lines. Manual corners and their rectified image remain available.
 
+Python writes 300 DPI metadata to PNG, JPEG and TIFF scans at 2550 × 3300 pixels.
+Choose actual size when printing on Letter paper. Other pixel dimensions use the
+existing OpenCV export settings without assigning a print size.
+
 The browser demo in `web/` is a separate in-page preview. It samples the document to 850 x 1100 (about 100 DPI), not the 300 DPI Python default.
 
 ---
