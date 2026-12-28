@@ -81,16 +81,21 @@ def _read_page(image_path: str) -> Optional[np.ndarray]:
 
     # IMREAD_UNCHANGED preserves alpha and bit depth but skips orientation.
     # Transform all channels together so corners use displayed coordinates.
-    with open(image_path, "rb") as stream, Image.open(stream) as source:
-        orientation = source.getexif().get(274, 1)
-        key = source.info.get("transparency")
-        if page.ndim == 2 and source.format == "PNG" and isinstance(key, int):
-            # OpenCV drops grayscale tRNS and expands sub-byte samples.
-            stream.seek(24)  # IHDR bit depth follows width and height.
-            depth = stream.read(1)[0]
-            if depth in (1, 2, 4):
-                key = key * 255 // ((1 << depth) - 1)
-            page[page == key] = np.iinfo(page.dtype).max
+    try:
+        with open(image_path, "rb") as stream, Image.open(stream) as source:
+            orientation = source.getexif().get(274, 1)
+            key = source.info.get("transparency")
+            if page.ndim == 2 and source.format == "PNG" and isinstance(key, int):
+                # OpenCV drops grayscale tRNS and expands sub-byte samples.
+                stream.seek(24)  # IHDR bit depth follows width and height.
+                depth = stream.read(1)[0]
+                if depth in (1, 2, 4):
+                    key = key * 255 // ((1 << depth) - 1)
+                page[page == key] = np.iinfo(page.dtype).max
+    except Image.DecompressionBombError as error:
+        raise ValueError(
+            "PNG exceeds the image reader's pixel limit. Use a smaller scan."
+        ) from error
 
     if orientation in (5, 6, 7, 8):
         page = cv2.transpose(page)

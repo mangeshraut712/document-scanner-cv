@@ -79,3 +79,15 @@ def test_png_display_orientation(tmp_path, orientation, mode):
     np.testing.assert_array_equal(
         DocumentScanner(str(source)).input_image, np.asarray(paper)[:, :, ::-1]
     )
+
+
+def test_png_reader_reports_image_size_limit(tmp_path, monkeypatch):
+    source = tmp_path / "page.png"
+    Image.new("RGB", (16, 16), "white").save(source)
+
+    def reject_size(*args, **kwargs):
+        raise Image.DecompressionBombError("Image size exceeds limit")
+
+    monkeypatch.setattr(Image, "open", reject_size)
+    with pytest.raises(ValueError, match="PNG exceeds.*smaller"):
+        DocumentScanner(str(source))
