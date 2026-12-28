@@ -277,6 +277,19 @@ class DocumentScanner:
                     )
             if not cv2.isContourConvex(corners):
                 raise ValueError("Select corners in order around the document.")
+            # Pixel boundaries extend half a pixel beyond the outer centers.
+            # Check the intersection area with the frame. A clipped page can
+            # cross it with all corners outside or miss it despite overlapping bounds.
+            height, width = self.gray_image.shape
+            frame = (
+                np.array(
+                    [[0, 0], [width, 0], [width, height], [0, height]], dtype=np.float32
+                )
+                - 0.5
+            )
+            area, _ = cv2.intersectConvexConvex(corners, frame)
+            if area <= 0:
+                raise ValueError("Manual corners must overlap the input image.")
             if not np.array_equal(self.corner_points, corners):
                 self.rectified_image = None
             self.corner_points = corners
