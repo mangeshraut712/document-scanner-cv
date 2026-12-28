@@ -335,7 +335,10 @@ class DocumentScanner {
             const r = imageData.data[i * 4];
             const g = imageData.data[i * 4 + 1];
             const b = imageData.data[i * 4 + 2];
-            gray[i] = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+            // Composite over the white preview surface without mutating the source pixels.
+            const alpha = imageData.data[i * 4 + 3] / 255;
+            const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+            gray[i] = Math.round(alpha * luminance + (1 - alpha) * 255);
         }
         return gray;
     }
