@@ -74,6 +74,55 @@ def _require_positive_int(value: object, name: str) -> int:
     return size
 
 
+def _read_page(image_path: str) -> Optional[np.ndarray]:
+    """Flatten PNG transparency onto paper before edge detection and warping."""
+    if Path(image_path).suffix.lower() != ".png":
+        return cv2.imread(image_path)
+
+    page = cv2.imread(image_path, cv2.IMREAD_UNCHANGED)
+    if page is None:
+        return None
+    from PIL import Image
+
+    # IMREAD_UNCHANGED preserves alpha and bit depth but skips orientation.
+    # Transform all channels together so corners use displayed coordinates.
+    try:
+        with open(image_path, "rb") as stream, Image.open(stream) as source:
+            orientation = source.getexif().get(274, 1)
+            key = source.info.get("transparency")
+            if page.ndim == 2 and source.format == "PNG" and isinstance(key, int):
+                # OpenCV drops grayscale tRNS and expands sub-byte samples.
+                stream.seek(24)  # IHDR bit depth follows width and height.
+                depth = stream.read(1)[0]
+                if depth in (1, 2, 4):
+                    key = key * 255 // ((1 << depth) - 1)
+                page[page == key] = np.iinfo(page.dtype).max
+    except Image.DecompressionBombError as error:
+        raise ValueError(
+            "PNG exceeds the image reader's pixel limit. Use a smaller scan."
+        ) from error
+
+    if orientation in (5, 6, 7, 8):
+        page = cv2.transpose(page)
+    if orientation in (2, 6):
+        page = cv2.flip(page, 1)
+    elif orientation in (3, 7):
+        page = cv2.flip(page, -1)
+    elif orientation in (4, 8):
+        page = cv2.flip(page, 0)
+
+    if page.ndim == 3 and page.shape[2] == 4:
+        # OpenCV expands grayscale + alpha and indexed transparency to BGRA.
+        maximum = np.iinfo(page.dtype).max
+        alpha = page[:, :, 3:].astype(np.float32) / maximum
+        ink = page[:, :, :3].astype(np.float32) / maximum
+        return np.rint(255 * (1 - alpha * (1 - ink))).astype(np.uint8)
+
+    if page.dtype == np.uint16:
+        page = (page >> 8).astype(np.uint8)
+    return cv2.cvtColor(page, cv2.COLOR_GRAY2BGR) if page.ndim == 2 else page
+
+
 class DocumentScanner:
     """
     A class for detecting and rectifying documents in images.
@@ -88,7 +137,7 @@ class DocumentScanner:
         Args:
             image_path: Path to the input image file
         """
-        self.input_image = cv2.imread(image_path)
+        self.input_image = _read_page(image_path)
         if self.input_image is None:
             raise ValueError(f"Could not load image from {image_path}")
 
