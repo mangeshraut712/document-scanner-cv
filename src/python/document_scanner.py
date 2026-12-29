@@ -76,7 +76,13 @@ def _require_positive_int(value: object, name: str) -> int:
 
 def _read_page(image_path: str) -> Optional[np.ndarray]:
     """Flatten PNG transparency onto paper before edge detection and warping."""
-    if Path(image_path).suffix.lower() != ".png":
+    # Uploaded scans may have temporary names. Follow the file signature like OpenCV.
+    try:
+        with open(image_path, "rb") as stream:
+            is_png = stream.read(8) == b"\x89PNG\r\n\x1a\n"
+    except OSError:
+        return None
+    if not is_png:
         return cv2.imread(image_path)
 
     page = cv2.imread(image_path, cv2.IMREAD_UNCHANGED)

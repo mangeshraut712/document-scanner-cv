@@ -14,7 +14,8 @@ from document_scanner import DocumentScanner
 
 
 @pytest.mark.parametrize("mode", ["LA", "RGBA", "P"])
-def test_transparent_page_matches_white_paper(tmp_path, mode):
+@pytest.mark.parametrize("name", ["page.PNG", "upload", "scan.tmp"])
+def test_transparent_page_matches_white_paper(tmp_path, mode, name):
     page = Image.new(mode, (80, 100))
     if mode == "P":
         page.putpalette([0, 0, 0] * 256)
@@ -22,8 +23,8 @@ def test_transparent_page_matches_white_paper(tmp_path, mode):
     for i, alpha in enumerate((0, 128, 255)):
         pixel = {"P": i, "LA": (0, alpha), "RGBA": (0, 0, 0, alpha)}[mode]
         page.paste(pixel, (0, i * 30, 80, (i + 1) * 30))
-    source = tmp_path / "page.PNG"
-    page.save(source)
+    source = tmp_path / name
+    page.save(source, format="PNG")
     scanner = DocumentScanner(str(source))
     expected = np.full((100, 80), 255, np.uint8)
     expected[30:60] = 127
@@ -91,3 +92,10 @@ def test_png_reader_reports_image_size_limit(tmp_path, monkeypatch):
     monkeypatch.setattr(Image, "open", reject_size)
     with pytest.raises(ValueError, match="PNG exceeds.*smaller"):
         DocumentScanner(str(source))
+
+
+def test_jpeg_with_png_suffix_keeps_opencv_decoding(tmp_path):
+    source = tmp_path / "page.png"
+    Image.new("RGB", (32, 24), (15, 75, 150)).save(source, format="JPEG")
+    scanner = DocumentScanner(str(source))
+    np.testing.assert_array_equal(scanner.input_image, cv2.imread(str(source)))
