@@ -151,3 +151,40 @@ def test_new_plot_folder_uses_filesystem_case_rules(scan):
         with pytest.raises(SystemExit):
             scan("plots/scan.png", "Plots")
         assert not Path("Plots/edges.png").exists()
+
+
+@pytest.mark.parametrize("alias", ["same", "hardlink", "symlink"])
+def test_scan_cannot_replace_its_source(tmp_path, monkeypatch, capsys, alias):
+    source = tmp_path / "page.png"
+    assert cv2.imwrite(str(source), np.zeros((80, 100, 3), dtype=np.uint8))
+    original = source.read_bytes()
+    output = source
+    if alias != "same":
+        output = tmp_path / "scan.png"
+        if alias == "hardlink":
+            os.link(source, output)
+        else:
+            output.symlink_to(source)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "document_scanner.py",
+            "--input",
+            str(source),
+            "--output",
+            str(output),
+            "--corners",
+            "[[0,0],[99,0],[99,79],[0,79]]",
+            "--width",
+            "50",
+            "--height",
+            "40",
+        ],
+    )
+    with pytest.raises(SystemExit) as error:
+        run_cli()
+    assert error.value.code == 1
+    message = capsys.readouterr().err
+    assert "--input" in message and "--output" in message
+    assert source.read_bytes() == original
