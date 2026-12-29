@@ -635,10 +635,12 @@ def run_cli():
     )
     args = parser.parse_args()
     try:
+        output = Path(args.output)
+        if output.exists() and output.samefile(args.input):
+            raise ValueError("--input and --output must refer to different files")
         plots = {}
         if args.visualizations:
             folder = Path(args.visualizations)
-            output = Path(args.output)
             plot_dir = folder.resolve()
             if output.resolve() in (plot_dir, *plot_dir.parents):
                 raise ValueError("--output must be separate from the plot directory")

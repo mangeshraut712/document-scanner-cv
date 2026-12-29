@@ -553,6 +553,10 @@ MPLBACKEND=Agg .venv/bin/python src/python/document_scanner.py \
   --visualizations /tmp/scanner-plots
 ```
 
+Choose a different file for `--output` than for `--input`. The CLI rejects
+a scan destination that points to the source image, including through a
+hard link or symbolic link.
+
 Keep the scan and source image separate from the diagnostic plots. In the
 visualization directory, the CLI reserves `edges.png`, `hough.png`, `lines.png`,
 `corners.png` and `rectified.png` regardless of capitalization. If a plot would
