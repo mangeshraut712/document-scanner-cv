@@ -173,7 +173,7 @@ document-scanner-cv/
 
 ## 🔬 Advanced Features
 
-The Python scanner composites transparent PNGs onto white paper before edge detection and rectification. The saved scan is opaque. If Pillow rejects a PNG because of its pixel count, export a smaller scan and retry.
+The Python scanner recognizes PNGs by their file signature, even when an upload has no extension. It composites transparent PNGs onto white paper before edge detection and rectification. The saved scan is opaque. If Pillow rejects a PNG because of its pixel count, export a smaller scan and retry.
 
 The shipped Python and MATLAB scanners take an image path, run Sobel edges and a Hough transform, accept four manual corners, and rectify to a letter-size page at 300 DPI. Automatic corner detection, GPU backends, and plugin APIs are not in this repository.
 
