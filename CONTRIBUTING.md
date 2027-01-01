@@ -83,7 +83,9 @@ We especially welcome contributions in:
 
 ## 🤝 Code Review Process
 
-1. All PRs require at least one review
+The repository owner may push tested changes directly to `main` or merge an owner-authored PR without approval. The review steps below apply to external contributions.
+
+1. External contributions require at least one review
 2. CI tests must pass
 3. Code coverage should not decrease
 4. Documentation must be updated
